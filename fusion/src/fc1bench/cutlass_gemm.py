@@ -9,6 +9,11 @@ ninja compiles them in parallel, for the current GPU architecture only.
   cutlass_gemm_res(x, sx, w, sw, bias, r, gate, g_off, tokens)   -> FP16 [M, N]
       r + gate[row // tokens, g_off + col] * y
 
+Asymmetric (zero-point) variants for PTQ4DiT's quantizers (KernelA / run_asym in t12_gemm.cuh):
+  asym_codes(x, rx, w, bv, dv, s, bias, mul, qdelta, qzp, tokens)  -> INT8 codes - 128 [M, N]
+  asym_res(x, rx, w, bv, dv, s, bias, r, gate, g_off, tokens)      -> r + gate * y (FP32 or FP16)
+      Z = x @ w^T + rx[row] * bv[col] + dv[col]  (INT32, exact),  y = s[col] * Z + bias[col]
+
 The tile configuration for each (epilogue, M, N, K) is chosen by `tune`, which times every config
 that builds and launches on this GPU inside a CUDA graph and checks it against a float64 reference.
 Choices are kept in memory and optionally in a JSON file (CUTLASS_BANK).
@@ -35,6 +40,8 @@ CONFIGS = [
     (64, 128, 64, 32, 64, 6),
 ]
 EPIS = ("plain", "res")
+ASYM_CFGS = (0, 1, 2, 3, 8, 9)            # indices into CONFIGS built for the asymmetric epilogues
+ASYM_EPIS = ("codes", "res32", "res16")
 _EXT = None
 _BANK = {}
 _ROOT = Path(__file__).resolve().parents[2] / "csrc" / "cutlass_int8"
@@ -55,13 +62,31 @@ def _sources(build):
             srcs.append(str(path))
             decls.append(f"int {fn}(T12_ARGS);")
         rows.append("{" + ", ".join(f"&run_{i}_{epi}" for epi in EPIS) + "}")
+    arows = []
+    for j, i in enumerate(ASYM_CFGS):
+        bm, bn, bk, wm, wn, st = CONFIGS[i]
+        for e, epi in enumerate(ASYM_EPIS):
+            fn = f"runa_{i}_{epi}"
+            path = build / f"insta_{i}_{epi}.cu"
+            text = (f'#include "t12_gemm.cuh"\nnamespace t12 {{\nint {fn}(T12A_ARGS) {{\n'
+                    f'  return run_asym<KernelA<{bm}, {bn}, {bk}, {wm}, {wn}, {st}, {e}>>(T12A_CALL);\n}}\n}}\n')
+            if not path.exists() or path.read_text() != text:
+                path.write_text(text)
+            srcs.append(str(path))
+            decls.append(f"int {fn}(T12A_ARGS);")
+        arows.append("{" + ", ".join(f"&runa_{i}_{epi}" for epi in ASYM_EPIS) + "}")
     binding = build / "binding.cu"
     text = ('#include "t12_gemm.cuh"\nnamespace t12 {\n' + "\n".join(decls) + "\n"
             "using Fn = int (*)(T12_ARGS);\n"
-            f"static Fn table[{len(CONFIGS)}][{len(EPIS)}] = {{" + ", ".join(rows) + "};\n}\n"
+            "using FnA = int (*)(T12A_ARGS);\n"
+            f"static Fn table[{len(CONFIGS)}][{len(EPIS)}] = {{" + ", ".join(rows) + "};\n"
+            f"static FnA table_a[{len(ASYM_CFGS)}][{len(ASYM_EPIS)}] = {{" + ", ".join(arows) + "};\n}\n"
             "int t12_gemm(int64_t cfg, int64_t epi, T12_ARGS) {\n"
             "  return t12::table[cfg][epi](T12_CALL);\n}\n"
-            "PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { m.def(\"gemm\", &t12_gemm); }\n")
+            "int t12_gemm_asym(int64_t cfg, int64_t epi, T12A_ARGS) {\n"
+            "  return t12::table_a[cfg][epi](T12A_CALL);\n}\n"
+            "PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {\n"
+            "  m.def(\"gemm\", &t12_gemm);\n  m.def(\"gemm_asym\", &t12_gemm_asym);\n}\n")
     if not binding.exists() or binding.read_text() != text:
         binding.write_text(text)
     return [str(binding)] + srcs
@@ -225,3 +250,130 @@ def bench_variants(name, xq, sx, sxg, wq, sw, b, r, mods, tokens):
         tune("res", xq, sx, wq, sw, b, tokens, r, mods, 0, verbose=False)
         out["cutlass_res"] = lambda: cutlass_gemm_res(xq, sx, wq, sw, b, r, mods, 0, tokens)
     return out
+
+
+# --------------------------------------------------------------------------- asymmetric (PTQ4DiT) variants
+def _check_asym(x, rx, w, bv, dv, s, tokens):
+    if x.dtype != torch.int8 or w.dtype != torch.int8 or not (x.is_contiguous() and w.is_contiguous()):
+        raise ValueError("expected contiguous INT8 x [M, K] and w [N, K]")
+    m, n = x.shape[0], w.shape[0]
+    if m % tokens or rx.shape != (m,) or rx.dtype != torch.int32:
+        raise ValueError("rx must be INT32 [M] and M a multiple of tokens")
+    for v, dt in ((bv, torch.int32), (dv, torch.int32), (s, torch.float32)):
+        if v.shape != (n,) or v.dtype != dt or not v.is_contiguous():
+            raise ValueError("bv, dv must be INT32 [N]; s FP32 [N]")
+
+
+def launch_asym(cfg, epi, x, rx, w, bv, dv, s, bias, tokens, r=None, gate=None, g_off=0,
+                mul=None, qdelta=None, qzp=None, out=None):
+    """cfg: position in ASYM_CFGS; epi: 'codes' | 'res32' | 'res16'."""
+    _check_asym(x, rx, w, bv, dv, s, tokens)
+    m, n = x.shape[0], w.shape[0]
+    if epi == "codes":
+        d = out if out is not None else torch.empty((m, n), device=x.device, dtype=torch.int8)
+        r_, g_, gs = d, s, 0
+    else:
+        want = torch.float32 if epi == "res32" else torch.float16
+        if r.dtype != want or not r.is_contiguous() or gate.dtype != torch.float32 or gate.stride(1) != 1:
+            raise ValueError(f"{epi}: residual must be contiguous {want}, gate FP32 rows")
+        d = out if out is not None else torch.empty_like(r)
+        r_, g_, gs = r, gate, gate.stride(0)
+        mul = qdelta = qzp = s
+    status = ext().gemm_asym(cfg, ASYM_EPIS.index(epi), x, w, rx, bv, dv, s, bias if bias is not None else s,
+                             bias is not None, d, r_, g_, g_off, gs, tokens, mul, qdelta, qzp)
+    if status:
+        raise RuntimeError(f"CUTLASS asym config {CONFIGS[ASYM_CFGS[cfg]]} {epi} failed with status {status}")
+    return d
+
+
+def ref_asym(x, rx, w, bv, dv, s, bias):
+    """float64 reference of y = s * (x @ w^T + rx * bv + dv) + bias (all integer parts exact)."""
+    z = x.double() @ w.double().T + rx.double()[:, None] * bv.double()[None, :] + dv.double()[None, :]
+    y = z * s.double()[None, :]
+    if bias is not None:
+        y = y + bias.double()[None, :]
+    return y
+
+
+def ref_codes(y, mul, qdelta, qzp):
+    """Quantize like PTQ4DiT: clamp(round((y * mul) / delta) + zp, 0, 255) - 128, in FP32 ops."""
+    v = (y.float() * mul.float()) / qdelta.float()
+    return (torch.round(v) + qzp.float()).clamp(0, 255).sub(128).to(torch.int8)
+
+
+def tune_asym(epi, x, rx, w, bv, dv, s, bias, tokens, r=None, gate=None, g_off=0, mul=None, qdelta=None, qzp=None,
+              verbose=True):
+    """Pick the fastest correct asymmetric config for (epi, M, N, K); returns (cfg position, report)."""
+    _load_bank()
+    m, k = x.shape
+    n = w.shape[0]
+    key = ("asym_" + epi, m, n, k)
+    if key in _BANK:
+        return _BANK[key]["cfg"], _BANK[key]
+    y = ref_asym(x, rx, w, bv, dv, s, bias)
+    if epi == "codes":
+        ref = ref_codes(y, mul, qdelta, qzp)
+    else:
+        rows = torch.arange(m, device=x.device) // tokens
+        ref = r.double() + gate.double()[rows, g_off:g_off + n] * y
+    times = {}
+    for cfg in range(len(ASYM_CFGS)):
+        try:
+            out = launch_asym(cfg, epi, x, rx, w, bv, dv, s, bias, tokens, r, gate, g_off, mul, qdelta, qzp)
+            torch.cuda.synchronize()
+        except RuntimeError as exc:
+            times[cfg] = f"unsupported: {exc}"
+            continue
+        if epi == "codes":
+            diff = (out.int() - ref.int()).abs()
+            bad = diff.max().item() > 1 or (diff > 0).float().mean().item() > 1e-3
+            msg = f"max |dcode| {diff.max().item()}, mismatch {(diff > 0).float().mean().item():.2e}"
+        else:
+            err = ((out.double() - ref).norm() / ref.norm()).item()
+            bad = not err < (1e-5 if epi == "res32" else 2e-3)
+            msg = f"rel L2 {err:.3e}"
+        if bad:
+            raise AssertionError(f"CUTLASS asym config {CONFIGS[ASYM_CFGS[cfg]]} {epi} wrong: {msg}")
+        times[cfg] = _graph_time(lambda c=cfg: launch_asym(c, epi, x, rx, w, bv, dv, s, bias, tokens, r, gate,
+                                                           g_off, mul, qdelta, qzp))
+    ok = {c: t for c, t in times.items() if isinstance(t, float)}
+    if not ok:
+        raise RuntimeError(f"no CUTLASS asym config runs for {key}")
+    best = min(ok, key=ok.get)
+    tile = CONFIGS[ASYM_CFGS[best]]
+    rep = dict(cfg=best, tile=tile, ms=ok[best], all_ms={str(CONFIGS[ASYM_CFGS[c]]): t for c, t in times.items()})
+    _BANK[key] = rep
+    _save_bank()
+    if verbose:
+        print(f"  cutlass asym {epi} M={m} N={n} K={k}: {tile} {ok[best] * 1e3:.1f} us "
+              f"({2 * m * n * k / ok[best] / 1e9:.0f} TOPS)", flush=True)
+    return best, rep
+
+
+@torch.library.custom_op("fc1bench::asym_codes", mutates_args=())
+def asym_codes(x: torch.Tensor, rx: torch.Tensor, w: torch.Tensor, bv: torch.Tensor, dv: torch.Tensor,
+               s: torch.Tensor, bias: Optional[torch.Tensor], mul: torch.Tensor, qdelta: torch.Tensor,
+               qzp: torch.Tensor, tokens: int) -> torch.Tensor:
+    m, k = x.shape
+    return launch_asym(_cfg("asym_codes", m, w.shape[0], k), "codes", x, rx, w, bv, dv, s, bias, tokens,
+                       mul=mul, qdelta=qdelta, qzp=qzp)
+
+
+@asym_codes.register_fake
+def _(x, rx, w, bv, dv, s, bias, mul, qdelta, qzp, tokens):
+    return x.new_empty((x.shape[0], w.shape[0]), dtype=torch.int8)
+
+
+@torch.library.custom_op("fc1bench::asym_res", mutates_args=())
+def asym_res(x: torch.Tensor, rx: torch.Tensor, w: torch.Tensor, bv: torch.Tensor, dv: torch.Tensor,
+             s: torch.Tensor, bias: Optional[torch.Tensor], r: torch.Tensor, gate: torch.Tensor, g_off: int,
+             tokens: int) -> torch.Tensor:
+    m, k = x.shape
+    epi = "res32" if r.dtype == torch.float32 else "res16"
+    return launch_asym(_cfg("asym_" + epi, m, w.shape[0], k), epi, x, rx, w, bv, dv, s, bias, tokens, r, gate,
+                       g_off)
+
+
+@asym_res.register_fake
+def _(x, rx, w, bv, dv, s, bias, r, gate, g_off, tokens):
+    return torch.empty_like(r)
