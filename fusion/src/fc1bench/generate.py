@@ -57,7 +57,7 @@ def main(argv=None):
     p.add_argument('--output', required=True, help='Shared root; each mode (or --label) gets its own directory')
     p.add_argument('--label', help='Directory name under --output (default: the mode); lets several INT8 '
                                    'variants share one root, e.g. int8_v4c')
-    p.add_argument('--mode', choices=['fp32','fp16','int8','int4','fake8','fake4'], required=True)
+    p.add_argument('--mode', choices=['fp32','fp16','int8','int4','fake8','fake4','ptq4dit'], required=True)
     p.add_argument('--image-size', type=int, choices=[256,512], default=256)
     p.add_argument('--num-samples', type=int, default=10000)
     p.add_argument('--batch-size', type=int, default=4)
@@ -75,9 +75,14 @@ def main(argv=None):
     p.add_argument('--labels', help='Comma-separated ImageNet class ids used for every batch, in order and repeated to '
                                     'fill it (default: random labels from the batch seed). Noise is unchanged.')
     p.add_argument('--save-png', action='store_true', help='Also save every image as img_<index>_c<class>.png')
+    p.add_argument('--export', help='--mode ptq4dit: export.pt written by ptq4dit_verify (official PTQ4DiT calibration)')
+    p.add_argument('--resid', choices=['fp32','fp16'], default='fp32',
+                   help='--mode ptq4dit: residual-stream dtype of PTQ4DiTFast (official model: FP32)')
     args = p.parse_args(argv)
     if min(args.num_samples, args.batch_size) < 1 or not np.isfinite(args.cfg) or args.cfg < 1:
         p.error('Counts must be positive and finite cfg >= 1')
+    if args.mode == 'ptq4dit' and not args.export:
+        p.error('--mode ptq4dit needs --export')
     if not torch.cuda.is_available() or torch.cuda.get_device_capability() < (7,5):
         p.error('An NVIDIA CUDA GPU with compute capability >= 7.5 is required')
     torch.set_grad_enabled(False)
@@ -95,7 +100,7 @@ def main(argv=None):
     out = Path(args.output).resolve()/label
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out/'manifest.json'
-    dtype = {'fp32':torch.float32, 'fp16':torch.float16}.get(args.mode, getattr(torch,args.quant_dtype))
+    dtype = {'fp32':torch.float32, 'fp16':torch.float16, 'ptq4dit':torch.float32}.get(args.mode, getattr(torch,args.quant_dtype))
     manifest = dict(mode=args.mode, label=label, checkpoint_sha256=sha256(args.checkpoint),
                     dit_commit=git_record(args.dit_repo), image_size=args.image_size,
                     num_samples=args.num_samples, batch_size=args.batch_size, steps=args.steps,
@@ -106,11 +111,15 @@ def main(argv=None):
                                else 'scaled_dot_product_attention (timm fused_attn=True)'),
                     sampler='official ancestral DDPM; matched per-batch latent, label and noise seeds',
                     method='pretrained floating point' if args.mode.startswith('fp') else
-                           ('custom symmetric absmax W8/W4 + per-token A8; fused producer+quant kernels (fused_ops)'
+                           ('PTQ4DiT W8A8: official CSB/SSC/AdaRound calibration (external/PTQ4DiT-main) on INT8 '
+                            'kernels (ptq4dit_fast)' if args.mode == 'ptq4dit' else
+                           'custom symmetric absmax W8/W4 + per-token A8; fused producer+quant kernels (fused_ops)'
                             if scaffold is not None and scaffold.fused else
                             'custom symmetric absmax W8/W4 + per-token A8; no CSB/SSC/AdaRound'),
                     configuration='portable fixed tiles' if not args.bank else sha256(args.bank),
                     scaffold=args.scaffold, tf32=args.tf32,
+                    ptq4dit_export=(dict(path=str(Path(args.export).resolve()), sha256=sha256(args.export),
+                                         resid=args.resid) if args.mode == 'ptq4dit' else None),
                     environment=environment(torch.device('cuda')))
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text())
@@ -131,6 +140,9 @@ def main(argv=None):
     manifest['status'] = 'running'
     write_json(manifest_path, manifest)
     try:
+        if args.mode == 'ptq4dit':
+            generate_ptq4dit(args, out, manifest, manifest_path)
+            return
         if scaffold is not None:
             generate_with_scaffold(args, scaffold, out, manifest, manifest_path)
             return
@@ -211,6 +223,43 @@ def generate_with_scaffold(args, scaffold, out, manifest, manifest_path):
     write_json(out/'implementation_checks.json',
                dict(note='scaffold generation: kernel correctness covered by tests/test_fused_ops.py, '
                          'tests/test_optimized.py and the tuner\'s exact INT32 checks', scaffold=args.scaffold))
+    diffusion = diffusion_module.create_diffusion(str(args.steps))
+    from diffusers import AutoencoderKL
+    vae = AutoencoderKL.from_pretrained(args.vae, revision=args.vae_revision).eval().cuda().float()
+    _generate_batches(args, out, manifest, manifest_path, diffusion, vae, model_fn)
+    print(f'Completed {out}', flush=True)
+
+
+def generate_ptq4dit(args, out, manifest, manifest_path):
+    """PTQ4DiT-calibrated model on the INT8 kernels (ptq4dit_fast), CUDA-graphed CFG step."""
+    from .ptq4dit_fast import PTQ4DiTFast
+    _models, diffusion_module = load_official(args.dit_repo)
+    export = torch.load(args.export, map_location='cpu', weights_only=False)
+    def nbytes(o):
+        if torch.is_tensor(o):
+            return o.numel() * o.element_size()
+        if isinstance(o, dict):
+            return sum(nbytes(v) for v in o.values())
+        if isinstance(o, (list, tuple)):
+            return sum(nbytes(v) for v in o)
+        return 0
+    manifest['model_storage_bytes'] = nbytes({k: v for k, v in export.items() if k != 'meta'})
+    manifest['conversions'] = []
+    fast = PTQ4DiTFast(export, resid=torch.float32 if args.resid == 'fp32' else torch.float16)
+    del export
+    with torch.inference_mode():
+        replay, _graph = fast.graphed(args.batch_size, args.cfg)
+        # clone: the graph's static output is overwritten by the next replay
+        model_fn = lambda xx, tt, y=None, cfg_scale=None: replay(xx, tt, y).float().clone()
+        x, t, y = (torch.randn(2 * args.batch_size, 4, args.image_size // 8, args.image_size // 8, device='cuda'),
+                   torch.full((2 * args.batch_size,), 999, device='cuda', dtype=torch.long),
+                   torch.cat([torch.arange(args.batch_size, device='cuda') % 1000,
+                              torch.full((args.batch_size,), 1000, device='cuda', dtype=torch.long)]))
+        if not torch.isfinite(model_fn(x, t, y)).all():
+            raise ValueError('Nonfinite warmup output')
+    write_json(out/'implementation_checks.json',
+               dict(note='PTQ4DiT kernels: equivalence to the official QuantModel is checked by '
+                         'ptq4dit_verify (report.json) and tests/test_ptq4dit_kernels.py', export=args.export))
     diffusion = diffusion_module.create_diffusion(str(args.steps))
     from diffusers import AutoencoderKL
     vae = AutoencoderKL.from_pretrained(args.vae, revision=args.vae_revision).eval().cuda().float()

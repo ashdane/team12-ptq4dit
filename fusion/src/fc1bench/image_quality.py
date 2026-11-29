@@ -57,10 +57,12 @@ def main(argv=None):
     p.add_argument('--feature-batch', type=int, default=32)
     p.add_argument('--manifold-batch', type=int, default=1024)
     p.add_argument('--allow-small-sample', action='store_true', help='Label below-paper sample counts as exploratory')
+    p.add_argument('--no-fp32-baseline', action='store_true',
+                   help='Score the listed modes without an fp32 directory (no deltas)')
     args = p.parse_args(argv)
     if min(args.feature_batch,args.manifold_batch)<1:
         p.error('Batch sizes must be positive')
-    if 'fp32' not in args.modes or len(set(args.modes)) != len(args.modes):
+    if ('fp32' not in args.modes and not args.no_fp32_baseline) or len(set(args.modes)) != len(args.modes):
         p.error('Include fp32 baseline and list each mode once')
     root = Path(args.output).resolve()
     missing = [m for m in args.modes if not (root/m/'manifest.json').exists()]
@@ -92,7 +94,9 @@ def main(argv=None):
                   evaluator_commit=commit,evaluator_sha256=sha256(evaluator_path),
                   num_samples=base['num_samples'],image_size=base['image_size'],steps=base['steps'],cfg=base['cfg'],
                   exploratory=exploratory,scope=base['scope'],
-                  interpretation='Custom quantization ablation, not a CSB/SSC PTQ4DiT reproduction',
+                  interpretation=('PTQ4DiT calibration (official code) executed on INT8 kernels'
+                                  if all(m['mode'] == 'ptq4dit' for m in manifests if not m['mode'].startswith('fp'))
+                                  else 'Custom quantization ablation, not a CSB/SSC PTQ4DiT reproduction'),
                   paper_sample_count=target,published_reference=paper_rows(base['image_size'],base['steps']),
                   results=[])
     dest = root/'quality'
@@ -142,7 +146,8 @@ def main(argv=None):
                 write_json(dest/'comparison.json',report)
                 print(json.dumps(row),flush=True)
                 del acts
-        report['results'] = deltas(report['results'])
+        if 'fp32' in args.modes:
+            report['results'] = deltas(report['results'])
         report['status']='complete'
         write_json(dest/'comparison.json',report)
         with (dest/'comparison.csv').open('w',newline='') as f:

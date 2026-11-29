@@ -92,11 +92,18 @@ class AttnParams:
         self.exact_pv = 256 * mp * mv < 2 ** 24
 
 
+_FREQS = {}
+
+
 def timestep_embedding(t, dim, max_period=10000):
-    """DiT TimestepEmbedder.timestep_embedding (identical operations)."""
+    """DiT TimestepEmbedder.timestep_embedding (identical operations). The frequency table is computed on the CPU
+    exactly as DiT does and cached on the device, so the function can run inside CUDA-graph capture."""
     half = dim // 2
-    freqs = torch.exp(-math.log(max_period) * torch.arange(start=0, end=half, dtype=torch.float32) / half).to(
-        device=t.device)
+    key = (half, max_period, t.device)
+    if key not in _FREQS:
+        _FREQS[key] = torch.exp(-math.log(max_period) * torch.arange(start=0, end=half, dtype=torch.float32)
+                                / half).to(device=t.device)
+    freqs = _FREQS[key]
     args = t[:, None].float() * freqs[None]
     embedding = torch.cat([torch.cos(args), torch.sin(args)], dim=-1)
     if dim % 2:

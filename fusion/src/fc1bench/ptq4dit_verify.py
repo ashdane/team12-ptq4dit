@@ -419,15 +419,20 @@ def cmd_verify(args):
     with torch.no_grad(), tf32(True):
         off_tf32 = qnn(x, t, y, args.cfg)
     report["model"] = dict(ours_vs_official_fp32=rel(ours, ref_out), official_tf32_vs_fp32=rel(off_tf32, ref_out))
+    save = lambda: (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
+    save()
     del cap
     torch.cuda.empty_cache()
     print("sampling", flush=True)
     report["sampling"] = check_sampling(m, qnn, fast, args.images, args.steps, args.cfg, args.seed, out)
+    save()
     print("kernels", flush=True)
     report["kernels"] = check_kernels(fast, 16, args.cfg)
+    save()
     if args.batches:
         print("latency", flush=True)
         report["latency_ours"] = check_latency(fast, args.batches, args.cfg)
+        save()
         report["latency_official_eager_ms_b8"] = official_step_ms(qnn, 8, args.cfg)
     report["summary"] = summarize(report)
     (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
