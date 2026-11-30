@@ -1,0 +1,476 @@
+{
+  "note": "Measured GPU memory per configuration: resident weights by category and the denoising-step peak.",
+  "results": [
+    {
+      "label": "fp16",
+      "mode": "fp16",
+      "scaffold": "sdpa_graph_pure16_compile",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 1374223360,
+      "by_category": {
+        "other_float": 11571264,
+        "projection_weights": 891813888,
+        "projection_scales_bias": 580608,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 1433522176,
+      "activation_and_workspace_bytes": 59298816,
+      "reserved_bytes": 1665138688,
+      "device_used_bytes": 2201944064,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "fp16",
+      "mode": "fp16",
+      "scaffold": "sdpa_graph_pure16_compile",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 1374137856,
+      "by_category": {
+        "other_float": 11571264,
+        "projection_weights": 891813888,
+        "projection_scales_bias": 580608,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 1661073920,
+      "activation_and_workspace_bytes": 286936064,
+      "reserved_bytes": 2634022912,
+      "device_used_bytes": 2694774784,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 915828224,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 960496128,
+      "activation_and_workspace_bytes": 44667904,
+      "reserved_bytes": 1157627904,
+      "device_used_bytes": 2441019392,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 915828224,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 1149680128,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 1824522240,
+      "device_used_bytes": 2784952320,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4c",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4c",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 915828224,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 961289728,
+      "activation_and_workspace_bytes": 45461504,
+      "reserved_bytes": 1214251008,
+      "device_used_bytes": 2499739648,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4c",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4c",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 915828224,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 1224193536,
+      "activation_and_workspace_bytes": 308365312,
+      "reserved_bytes": 1937768448,
+      "device_used_bytes": 2862546944,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4_a8",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4_a8",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 693249536,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 729397760,
+      "activation_and_workspace_bytes": 36148224,
+      "reserved_bytes": 1681915904,
+      "device_used_bytes": 2967404544,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4_a8",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4_a8",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 693249536,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 927101440,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 2025848832,
+      "device_used_bytes": 3311337472,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4c_a8",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4c_a8",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 693249536,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 747230720,
+      "activation_and_workspace_bytes": 53981184,
+      "reserved_bytes": 1740636160,
+      "device_used_bytes": 3026124800,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "int8_v4c_a8",
+      "mode": "int8",
+      "scaffold": "sdpa_graph_pure16_compile_v4c_a8",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 693249536,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 445906944,
+        "projection_scales_bias": 2322432
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 1001614848,
+      "activation_and_workspace_bytes": 308365312,
+      "reserved_bytes": 2122317824,
+      "device_used_bytes": 3407806464,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 701041664,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 8128512
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 745709568,
+      "activation_and_workspace_bytes": 44667904,
+      "reserved_bytes": 1767899136,
+      "device_used_bytes": 2808020992,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 701041664,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 8128512
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 934893568,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 2304770048,
+      "device_used_bytes": 3154051072,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4i",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4i",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 698719232,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 5806080
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 743387136,
+      "activation_and_workspace_bytes": 44667904,
+      "reserved_bytes": 1868562432,
+      "device_used_bytes": 3130982400,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4i",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4i",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 698719232,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 5806080
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 932571136,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 2367684608,
+      "device_used_bytes": 3477012480,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_a8",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_a8",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 478462976,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 8128512
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 523130880,
+      "activation_and_workspace_bytes": 44667904,
+      "reserved_bytes": 2086666240,
+      "device_used_bytes": 3598647296,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_a8",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_a8",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 478462976,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 8128512
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 703795200,
+      "activation_and_workspace_bytes": 225332224,
+      "reserved_bytes": 2392850432,
+      "device_used_bytes": 3904831488,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_g64",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_g64",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 708289536,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 15095808
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 761477120,
+      "activation_and_workspace_bytes": 53187584,
+      "reserved_bytes": 1560281088,
+      "device_used_bytes": 1883176960,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_g64",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_g64",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 707994624,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 445906944,
+        "adaln_scales_bias": 387072,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 15095808
+      },
+      "aliased_bytes": 876648960,
+      "aliased_by_category": {
+        "adaln_weights": 875888640,
+        "adaln_scales_bias": 760320
+      },
+      "step_peak_bytes": 941846528,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 2233466880,
+      "device_used_bytes": 2208235520,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_g64_a8",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_g64_a8",
+      "batch": 4,
+      "w4_weights": null,
+      "resident_bytes": 485415936,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 15095808
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 530083840,
+      "activation_and_workspace_bytes": 44667904,
+      "reserved_bytes": 1799356416,
+      "device_used_bytes": 2371813376,
+      "device_total_bytes": 42405855232
+    },
+    {
+      "label": "w4_g64_a8",
+      "mode": "w4a8",
+      "scaffold": "sdpa_graph_pure16_compile_w4_g64_a8",
+      "batch": 32,
+      "w4_weights": null,
+      "resident_bytes": 485415936,
+      "by_category": {
+        "other_float": 11571264,
+        "adaln_weights": 222953472,
+        "adaln_scales_bias": 1548288,
+        "projection_weights": 222953472,
+        "projection_scales_bias": 15095808
+      },
+      "aliased_bytes": 0,
+      "aliased_by_category": {},
+      "step_peak_bytes": 719267840,
+      "activation_and_workspace_bytes": 233851904,
+      "reserved_bytes": 2143289344,
+      "device_used_bytes": 2715746304,
+      "device_total_bytes": 42405855232
+    }
+  ],
+  "gpu": "NVIDIA A100-SXM4-40GB"
+}

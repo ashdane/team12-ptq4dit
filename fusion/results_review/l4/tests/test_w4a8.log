@@ -1,0 +1,42 @@
+test_w8a16 (__main__.AdaLNTests.test_w8a16) ... w8a16 M=8: rel L2 vs dequantized 2.07e-04; INT8 weight error vs FP16 7.83e-03
+w8a16 M=16: rel L2 vs dequantized 2.07e-04; INT8 weight error vs FP16 7.85e-03
+w8a16 M=64: rel L2 vs dequantized 2.07e-04; INT8 weight error vs FP16 7.85e-03
+w8a16 M=128: rel L2 vs dequantized 2.07e-04; INT8 weight error vs FP16 7.84e-03
+ok
+test_roundtrip (__main__.PackingTests.test_roundtrip) ... ok
+test_rtn_grid (__main__.PackingTests.test_rtn_grid) ... RTN int_scales=False: weight rel L2 1.175e-01
+RTN int_scales=True: weight rel L2 1.176e-01
+ok
+test_gelu_group_quant (__main__.W4KernelTests.test_gelu_group_quant) ... w4 gelu_gq int=False: INT8 mismatch fraction 4.45e-05 (max |dq| 1)
+w4 gelu_gq int=True: INT8 mismatch fraction 4.51e-05 (max |dq| 1)
+ok
+test_gptq_beats_rtn (__main__.W4KernelTests.test_gptq_beats_rtn) ... GPTQ int=False: output error 4.900e+00 vs RTN 5.086e+00
+GPTQ int=True: output error 4.915e+00 vs RTN 5.098e+00
+ok
+test_linear_module (__main__.W4KernelTests.test_linear_module)
+W4Linear.forward (reference path) agrees with the kernel on per-token quantized input. ... W4Linear int=False: rel L2 2.08e-04
+W4Linear int=True: rel L2 2.08e-04
+ok
+test_plain (__main__.W4KernelTests.test_plain) ... plain qkv M=2048 G=128 int=False: rel L2 2.07e-04
+plain qkv M=16384 G=128 int=False: rel L2 2.07e-04
+plain qkv M=2048 G=64 int=False: rel L2 2.07e-04
+plain qkv M=16384 G=64 int=False: rel L2 2.07e-04
+plain qkv M=2048 G=128 int=True: rel L2 2.07e-04
+plain qkv M=16384 G=128 int=True: rel L2 2.07e-04
+plain qkv M=2048 G=64 int=True: rel L2 2.07e-04
+plain qkv M=16384 G=64 int=True: rel L2 2.07e-04
+ok
+test_residual (__main__.W4KernelTests.test_residual) ... residual proj G=128 int=False: rel L2 2.07e-04
+residual proj G=64 int=False: rel L2 2.07e-04
+residual fc2 G=128 int=False: rel L2 2.08e-04
+residual fc2 G=64 int=False: rel L2 2.08e-04
+residual proj G=128 int=True: rel L2 2.07e-04
+residual proj G=64 int=True: rel L2 2.08e-04
+residual fc2 G=128 int=True: rel L2 2.08e-04
+residual fc2 G=64 int=True: rel L2 2.08e-04
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 31.055s
+
+OK

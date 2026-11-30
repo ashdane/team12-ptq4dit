@@ -1,6 +1,6 @@
 # Team 12 · Quantized DiT-XL/2 inference
 
-Our approach accelerates image generation with DiT-XL/2 by running its attention and MLP projections in INT8. At batch 32, it reduced median denoising-step latency from **91.10 to 69.08 ms on A100 (1.32×)** and from **474.46 to 310.04 ms on L4 (1.53×)**. These speedups are relative to the fastest compiled FP16 configuration measured on the same GPU. In the [full benchmark of all kernel versions](#full-benchmark-of-all-kernel-versions), v4 reached **1.42× on A100 and 2.05× on L4** at batch 32, and v4c reached **1.79× on A100**. With 10,000 generated images on A100, v4 scored an FID of **6.25**, against 6.50 for FP32. PTQ4DiT is the research baseline. The repository also includes the authors’ released implementation. [PTQ4DiT code and usage](external/PTQ4DiT-main/README.md)
+Our approach accelerates image generation with DiT-XL/2 by running its attention and MLP projections in INT8. At batch 32, it reduced median denoising-step latency from **91.10 to 69.08 ms on A100 (1.32×)** and from **474.46 to 310.04 ms on L4 (1.53×)**. These speedups are relative to the fastest compiled FP16 configuration measured on the same GPU. In the [full benchmark of all kernel versions](#full-benchmark-of-all-kernel-versions), v4 reached **1.42× on A100 and 2.05× on L4** at batch 32, and v4c reached **1.79× on A100**. With 10,000 generated images on A100, v4 scored an FID of **6.25**, against 6.50 for FP32. Over three seeds of 10,000 images, v4 scored **6.39 ± 0.12** against **6.61 ± 0.11** for FP16. At batch 32, v4c is **1.46× faster than TensorRT FP16 on A100 and 1.71× on L4**. [Reviewer experiments](#reviewer-experiments). PTQ4DiT is the research baseline. The repository also includes the authors’ released implementation. [PTQ4DiT code and usage](external/PTQ4DiT-main/README.md)
 
 ## How our approach works
 
@@ -100,6 +100,90 @@ bash scripts/full_benchmark.sh a100 10000
 bash scripts/showcase.sh a100
 ```
 
+## Reviewer experiments
+
+These experiments answer the review of this work. Each ran on a Colab A100-SXM4-40GB and an L4 with PyTorch 2.14.1, CUDA 13.0, Triton 3.8.0 and CUTLASS v4.8.1. The tracker lists every request with its code and results. The full tables add batches 8 and 16, the 50-step sampling times and every variant. [Tracker](REVIEW_TRACKER.md) · [Full tables](fusion/results_review/tables.md) · [A100 results](fusion/results_review/a100/) · [L4 results](fusion/results_review/l4/)
+
+### CUDA graphs
+
+Every combination of `torch.compile` and CUDA graphs was timed and applied identically to FP16 and W8A8. The table gives the step latency at batch 4 / 32. [Latency benchmark](fusion/src/fc1bench/latency_bench.py)
+
+| Setting | A100 FP16 | A100 v4 | A100 v4c | L4 FP16 | L4 v4 | L4 v4c |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Eager | 21.04 / 126.03 ms | 29.83 / 65.15 ms | 29.22 / 52.32 ms | 62.16 / 560.95 ms | 29.29 / 236.43 ms | 28.37 / 217.16 ms |
+| Compile | 13.64 / 93.22 ms | 30.78 / 66.24 ms | 29.43 / 52.73 ms | 45.68 / 439.95 ms | 29.73 / 224.69 ms | 28.88 / 215.37 ms |
+| CUDA graphs | 17.44 / 124.79 ms | 10.15 / 64.67 ms | 8.45 / 51.39 ms | 61.74 / 559.60 ms | 28.27 / 229.56 ms | 26.85 / 215.35 ms |
+| Compile + CUDA graphs | 12.49 / 91.01 ms | 9.97 / 64.07 ms | 8.32 / 50.78 ms | 48.09 / 438.56 ms | 26.69 / 222.04 ms | 25.30 / 213.82 ms |
+
+With compile and CUDA graphs on both, v4 is 1.25–1.42× and v4c 1.50–1.79× faster than FP16 on A100 at batches 4 to 32, and 1.80–2.12× and 1.90–2.18× faster on L4. CUDA graphs speed up compiled FP16 by 1.09× at batch 4 and 1.02× at batch 32 on A100, and do not speed it up on L4. Without CUDA graphs, kernel launches keep the W8A8 blocks at about 30 ms per step on A100 up to batch 16.
+
+### Comparison with TensorRT and torchao
+
+TensorRT 11.5 ran the same CFG step, exported to ONNX in FP16 with static shapes and replayed in a CUDA graph. Its INT8 engine has explicit quantize/dequantize nodes on the 112 projections, with per-channel INT8 weights and one static activation scale per projection, and optionally SmoothQuant. torchao 0.18 applied `Int8DynamicActivationInt8WeightConfig` to the same projections, with compile and CUDA graphs. PSNR comes from the paired 16-image check. vLLM-Omni's list of supported models has no class-conditional DiT. [Framework benchmark](fusion/src/fc1bench/frameworks.py)
+
+| Implementation | A100 batch 4 / 32 | L4 batch 4 / 32 | PSNR vs FP32, A100 / L4 |
+| --- | ---: | ---: | ---: |
+| Our FP16 (compile + CUDA graphs) | 12.49 / 91.01 ms | 48.09 / 438.56 ms | 51.07 / 50.34 dB |
+| TensorRT FP16 | 10.46 / 74.17 ms | 40.48 / 365.29 ms | 46.20 / 35.45 dB |
+| torchao W8A8 | 13.14 / 82.09 ms | 38.89 / 425.16 ms | 28.08 / 27.92 dB |
+| TensorRT INT8 | 8.26 / 55.63 ms | 26.96 / 268.56 ms | 14.37 / 14.32 dB |
+| TensorRT INT8 + SmoothQuant (batch 16 only) | 30.19 ms at batch 16 | 123.17 ms at batch 16 | 26.99 / 26.07 dB |
+| v4 | 9.97 / 64.07 ms | 26.69 / 222.04 ms | 32.88 / 32.37 dB |
+| v4c | 8.32 / 50.78 ms | 25.30 / 213.82 ms | 28.86 / 28.94 dB |
+
+Against TensorRT FP16, v4c is 1.26–1.46× faster on A100 and 1.60–1.71× on L4, and v4 is 1.05–1.16× and 1.52–1.65× faster.
+
+### Image quality over three seeds
+
+Each seed changes every batch's class labels, initial noise and sampling noise. Seeds 1 and 3 were generated on A100 and seed 2 on L4, with 10,000 images per variant and the ADM evaluator.
+
+| Version | FID seed 1 / 2 / 3 | FID mean ± std | FID minus FP16, same seed | sFID mean ± std | IS mean ± std |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FP16 | 6.50 / 6.62 / 6.71 | 6.61 ± 0.11 | – | 21.03 ± 0.13 | 239.70 ± 2.01 |
+| v4 | 6.25 / 6.44 / 6.47 | 6.39 ± 0.12 | −0.25 / −0.18 / −0.24 | 20.40 ± 0.11 | 244.71 ± 4.04 |
+| v4c | 6.75 / 6.87 / 6.89 | 6.84 ± 0.08 | +0.25 / +0.24 / +0.18 | 21.45 ± 0.16 | 235.07 ± 2.21 |
+
+On L4 with 10,000 images (seed 2), FP16, v4 and v4c generate 1.48, 2.83 and 2.99 images per second.
+
+### Memory
+
+Memory was measured with the PyTorch allocator after building each model exactly as the latency benchmark does, counting every storage once. The fused blocks hold one FP16 copy of the adaLN weights. They concatenate the 28 blocks' adaLN weights into one buffer and point each block's layer at its slice. The `a8` option stores that buffer as INT8 with one scale per output channel. Its PSNR is 33.30 dB with v4 and 28.41 dB with v4c. The values are the same on A100 and L4. [Memory report](fusion/src/fc1bench/memory_report.py) · [INT8 adaLN](fusion/src/fc1bench/adaln.py)
+
+| Version | Resident weights | adaLN weights | Step peak, batch 4 / 32 | Resident vs FP16 |
+| --- | ---: | ---: | ---: | ---: |
+| FP16 | 1,310 MiB | 426 MiB | 1,367 / 1,584 MiB | 1.00× |
+| v4 | 873 MiB | 426 MiB | 916 / 1,096 MiB | 0.67× |
+| v4 with INT8 adaLN | 661 MiB | 214 MiB | 696 / 884 MiB | 0.50× |
+| W4A8 | 669 MiB | 426 MiB | 711 / 892 MiB | 0.51× |
+| W4A8 with INT8 adaLN | 456 MiB | 214 MiB | 499 / 671 MiB | 0.35× |
+
+### Group-wise W4A8
+
+W4A8 stores each projection weight as 4-bit codes with one scale per 128 or 64 input channels. The activations keep the v4 INT8 quantization. A Triton kernel unpacks the codes in registers and runs INT8 tensor-core products. GPTQ weights come from calibration trajectories with seed 1000. Quality uses 10,000 images with seed 1 on A100, and timing uses batch 32 with compile and CUDA graphs. [W4A8 kernels](fusion/src/fc1bench/w4a8.py) · [GPTQ](fusion/src/fc1bench/gptq.py)
+
+| Version | Projection weights | Resident weights | A100 step | L4 step | FID | sFID | IS | Precision | Recall | PSNR vs FP32 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| FP16 | 850 MiB | 1,310 MiB | 91.01 ms | 438.56 ms | 6.50 | 21.02 | 241.39 | 0.7843 | 0.6652 | 51.07 dB |
+| v4 | 425 MiB | 873 MiB | 64.07 ms | 222.04 ms | 6.25 | 20.31 | 248.96 | 0.7893 | 0.6617 | 32.88 dB |
+| W4A8 GPTQ, 128-column groups | 213 MiB | 669 MiB | 107.70 ms | 289.57 ms | 10.37 | 24.30 | 189.13 | 0.7045 | 0.6895 | 22.63 dB |
+| W4A8 GPTQ, 64-column groups, INT8 adaLN | 213 MiB | 463 MiB | 116.30 ms | 301.55 ms | 9.28 | 23.22 | 199.38 | 0.7270 | 0.6831 | 23.97 dB |
+
+GPTQ lowered the mean relative output error of the 112 projections from 9.2e-3 with round-to-nearest to 3.0e-3 with 128-column groups and 2.3e-3 with 64-column groups. On the paired check, round-to-nearest W4A8 with 128-column groups reached 20.65 dB on A100.
+
+### Run the reviewer experiments
+
+After step 1 of [Run our approach](#run-our-approach), run the following from `fusion/` on each runtime. The setup script also downloads the ImageNet reference batch and installs the evaluator environment in the background. Each stage of the driver can be resumed, and it packs its results into `/content/review/pkg/`. TensorRT, ONNX and torchao install into a separate environment at `/content/fw-env`. [Driver](fusion/scripts/review_experiments.sh) · [W4A8 64-column runs](fusion/scripts/review_extra.sh) · [Table builder](fusion/scripts/review_tables.py)
+
+```bash
+bash scripts/colab_setup.sh
+bash scripts/review_experiments.sh a100 env tests gptq paired latency memory frameworks \
+  gen:3:10000:fp16,int8_v4,int8_v4c quality:3:fp16:fp16,int8_v4,int8_v4c \
+  gen:1:10000:w4_gptq quality:1:w4_gptq:w4_gptq
+bash scripts/review_extra.sh a100 yes
+```
+
+With the stage results copied to `fusion/results_review/<gpu>/`, `python3 fusion/scripts/review_tables.py` writes the full tables.
+
 ## Run our approach
 
 Use a **Bash terminal on a Google Colab A100 or L4 runtime**. To reproduce the comparison across GPUs, run these steps independently on each runtime. The commands below share variables, so use the same shell for each step.
@@ -192,5 +276,6 @@ The CSV and JSON reports contain FID, spatial FID, Inception Score, precision, a
 | Directory | Contents |
 | --- | --- |
 | [fusion/](fusion/) | Our approach, GPU kernels, tests, benchmark driver, tuning banks, and measured A100 and L4 results |
+| [fusion/results_review/](fusion/results_review/) | Results of the reviewer experiments on A100 and L4, and the [tables built from them](fusion/results_review/tables.md). [Tracker](REVIEW_TRACKER.md) |
 | [baseline/](baseline/README.md) | Earlier W8A8 and W4A8 implementations, calibration experiments, quality comparisons, and profiling |
 | [external/PTQ4DiT-main/](external/PTQ4DiT-main/README.md) | The paper authors’ calibration and inference code |

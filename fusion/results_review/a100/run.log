@@ -1,0 +1,72 @@
+[12:07:38] start gpu=a100 stages=env gen:3:10000:fp16,int8_v4,int8_v4c
+[12:07:46] stage env done
+[12:07:46] generate fp16 seed 3 (10000 images)
+[12:38:18] generate fp16 seed 3 exit 0
+[12:38:18] stage gen_s3_fp16 done
+[12:38:18] generate int8_v4 seed 3 (10000 images)
+[13:06:14] generate int8_v4 seed 3 exit 0
+[13:06:14] stage gen_s3_int8_v4 done
+[13:06:14] generate int8_v4c seed 3 (10000 images)
+[13:25:51] generate int8_v4c seed 3 exit 0
+[13:25:51] stage gen_s3_int8_v4c done
+[13:25:51] all done: env gen:3:10000:fp16,int8_v4,int8_v4c
+[13:25:51] start gpu=a100 stages=tests gptq paired latency memory frameworks gen:1:10000:w4_gptq quality:3:fp16:fp16,int8_v4,int8_v4c quality:1:w4_gptq:w4_gptq
+[13:25:51] tests
+[13:38:21] stage tests done
+[13:38:21] gptq
+[13:41:40] stage gptq done
+[13:41:40] paired accuracy
+[13:47:41] paired exit 0
+[13:47:41] stage paired done
+[13:47:41] latency (CUDA graph / compile ablation, W4A8, INT8 adaLN)
+[14:35:18] latency exit 0
+[14:35:18] stage latency done
+[14:35:18] memory
+[14:44:38] memory exit 0
+[14:44:38] stage memory done
+[14:44:38] frameworks: installing TensorRT / ONNX / torchao into /content/fw-env (system packages visible, isolated)
+[14:45:26] frameworks: run
+[15:13:21] frameworks exit 0
+[15:13:21] stage frameworks done
+[15:13:21] generate w4_gptq seed 1 (10000 images)
+[15:14:20] generate w4_gptq seed 1 exit 1
+[15:14:20] FAILED gen w4_gptq seed 1
+[15:14:20] quality seed 3: waiting for ADM environment
+[15:14:20] quality seed 3 (fp16 int8_v4 int8_v4c; baseline fp16)
+[15:16:52] quality seed 3 exit 0
+[15:16:52] stage quality_s3 done
+[15:16:52] quality seed 1: waiting for ADM environment
+[15:16:52] quality seed 1 (w4_gptq; baseline w4_gptq)
+[15:16:52] quality seed 1 exit 1
+[15:16:52] FAILED quality seed 1
+[15:16:52] all done: tests gptq paired latency memory frameworks gen:1:10000:w4_gptq quality:3:fp16:fp16,int8_v4,int8_v4c quality:1:w4_gptq:w4_gptq
+[15:17:08] paired extra (W4A8 g64 + INT8 adaLN)
+[15:17:49] paired extra exit 0
+[15:17:49] stage paired_extra done
+[15:17:49] latency extra (W4A8 g64 variants)
+[15:23:11] latency extra exit 0
+[15:23:11] stage latency_extra done
+[15:23:11] memory extra
+[15:25:46] memory extra exit 0
+[15:25:46] stage memory_extra done
+[15:25:46] start gpu=a100 stages=gen:1:10000:w4g64_gptq_a8:gen_s1w4g64 quality:1:w4g64_gptq_a8:w4g64_gptq_a8:gen_s1w4g64
+[15:25:46] generate w4g64_gptq_a8 seed 1 (10000 images)
+[16:02:09] generate w4g64_gptq_a8 seed 1 exit 0
+[16:02:09] stage gen_s1w4g64_w4g64_gptq_a8 done
+[16:02:09] quality seed 1: waiting for ADM environment
+[16:02:09] quality seed 1 (w4g64_gptq_a8; baseline w4g64_gptq_a8)
+[16:03:18] quality seed 1 exit 0
+[16:03:18] stage quality_s1w4g64 done
+[16:03:18] all done: gen:1:10000:w4g64_gptq_a8:gen_s1w4g64 quality:1:w4g64_gptq_a8:w4g64_gptq_a8:gen_s1w4g64
+[16:03:18] review_extra done
+[16:04:03] re-running W4A8 g128 seed-1 generation (first attempt ran out of memory next to a PSNR decode)
+[16:04:03] start gpu=a100 stages=gen:1:10000:w4_gptq quality:1:w4_gptq:w4_gptq
+[16:04:03] generate w4_gptq seed 1 (10000 images)
+[16:38:05] generate w4_gptq seed 1 exit 0
+[16:38:05] stage gen_s1_w4_gptq done
+[16:38:05] quality seed 1: waiting for ADM environment
+[16:38:05] quality seed 1 (w4_gptq; baseline w4_gptq)
+[16:39:27] quality seed 1 exit 0
+[16:39:27] stage quality_s1 done
+[16:39:27] all done: gen:1:10000:w4_gptq quality:1:w4_gptq:w4_gptq
+[16:39:27] A100 queue finished

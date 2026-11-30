@@ -1,0 +1,52 @@
+[09:42:58] start gpu=l4 stages=gen:2:10000:fp16,int8_v4,int8_v4c
+[09:42:58] generate fp16 seed 2 (10000 images)
+[10:24:51] paused seed-2 generation to run new-code stages first
+[10:24:51] start gpu=l4 stages=env tests gptq paired latency memory frameworks
+[10:24:54] stage env done
+[10:24:54] tests
+[10:37:16] stage tests done
+[10:37:16] gptq
+[10:40:12] stage gptq done
+[10:40:12] paired accuracy
+[10:47:20] paired exit 0
+[10:47:20] stage paired done
+[10:47:20] latency (CUDA graph / compile ablation, W4A8, INT8 adaLN)
+[11:54:27] latency exit 0
+[11:54:27] stage latency done
+[11:54:27] memory
+[12:04:35] memory exit 0
+[12:04:35] stage memory done
+[12:04:35] frameworks: installing TensorRT / ONNX / torchao into /content/fw-env (system packages visible, isolated)
+[12:05:20] frameworks: run
+[12:35:23] frameworks exit 0
+[12:35:23] stage frameworks done
+[12:35:23] all done: env tests gptq paired latency memory frameworks
+[12:35:40] resuming seed-2 generation
+[12:35:40] start gpu=l4 stages=gen:2:10000:fp16,int8_v4,int8_v4c quality:2:fp16:fp16,int8_v4,int8_v4c
+[12:35:40] generate fp16 seed 2 (10000 images)
+[13:59:45] generate fp16 seed 2 exit 0
+[13:59:45] stage gen_s2_fp16 done
+[13:59:45] generate int8_v4 seed 2 (10000 images)
+[15:15:25] generate int8_v4 seed 2 exit 0
+[15:15:25] stage gen_s2_int8_v4 done
+[15:15:25] generate int8_v4c seed 2 (10000 images)
+[16:23:25] generate int8_v4c seed 2 exit 0
+[16:23:25] stage gen_s2_int8_v4c done
+[16:23:25] quality seed 2: waiting for ADM environment
+[16:23:25] quality seed 2 (fp16 int8_v4 int8_v4c; baseline fp16)
+[16:27:15] quality seed 2 exit 0
+[16:27:15] stage quality_s2 done
+[16:27:15] all done: gen:2:10000:fp16,int8_v4,int8_v4c quality:2:fp16:fp16,int8_v4,int8_v4c
+[16:27:53] frameworks rerun (TensorRT strongly typed, torchao b16)
+[16:43:15] frameworks rerun exit 0
+[16:43:15] stage frameworks_rerun done
+[16:43:16] latency extra (W4A8 g64 variants)
+[16:52:29] latency extra exit 0
+[16:52:29] stage latency_extra done
+[16:52:29] memory extra
+[16:54:58] memory extra exit 0
+[16:54:58] stage memory_extra done
+[16:54:58] review_extra done
+[16:55:00] decoding missing framework PSNRs
+[16:55:21] stage frameworks_psnr done
+[16:55:21] L4 queue finished

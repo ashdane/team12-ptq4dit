@@ -286,18 +286,49 @@ def act_quant_ref(h, gelu, bx=None, fast=False):
 
 # --------------------------------------------------------------------------- fused DiT forward
 def prepare_fused(model):
-    """Concatenate all blocks' adaLN Linear weights once: one batched GEMM per forward."""
-    if getattr(model, "_fc1bench_adaln_w", None) is None:
-        lin = [blk.adaLN_modulation[1] for blk in model.blocks]
+    """Concatenate all blocks' adaLN Linear weights once: one batched GEMM per forward.
+
+    With model._fc1bench_adaln_int8 = True (scaffold token `a8`) the batched weights are stored as
+    INT8 with per-output-channel scales (adaln.py) and the FP16 adaLN weights of the blocks are freed.
+    """
+    if getattr(model, "_fc1bench_adaln_ready", False):
+        return model
+    lin = [blk.adaLN_modulation[1] for blk in model.blocks]
+    rows = lin[0].weight.shape[0]
+    if getattr(model, "_fc1bench_adaln_int8", False):
+        from .adaln import quantize_rows_int8
+        w = torch.cat([l.weight for l in lin], 0)
+        q, scale = quantize_rows_int8(w)
+        del w
+        model.register_buffer("_fc1bench_adaln_q", q, persistent=False)
+        model.register_buffer("_fc1bench_adaln_s", scale, persistent=False)
+        model.register_buffer("_fc1bench_adaln_b", torch.cat([l.bias for l in lin], 0).float().contiguous(),
+                              persistent=False)
+        model.register_buffer("_fc1bench_adaln_w", None, persistent=False)
+        empty = torch.empty(0, device=q.device, dtype=lin[0].weight.dtype)
+        for l in lin:   # the fused forwards only use the INT8 buffer; free the FP16 block weights
+            l.weight = torch.nn.Parameter(empty, requires_grad=False)
+            l.bias = torch.nn.Parameter(empty, requires_grad=False)
+    else:
         model.register_buffer("_fc1bench_adaln_w", torch.cat([l.weight for l in lin], 0).contiguous(), persistent=False)
         model.register_buffer("_fc1bench_adaln_b", torch.cat([l.bias for l in lin], 0).contiguous(), persistent=False)
         # Re-point every block's adaLN Linear at its slice of the batched buffer instead of keeping
         # a second full FP16 copy of these weights (28 x 6C x C, about 446 MB for DiT-XL/2).
-        rows = lin[0].weight.shape[0]
         for i, l in enumerate(lin):
             l.weight = torch.nn.Parameter(model._fc1bench_adaln_w[i * rows:(i + 1) * rows], requires_grad=False)
             l.bias = torch.nn.Parameter(model._fc1bench_adaln_b[i * rows:(i + 1) * rows], requires_grad=False)
+    model._fc1bench_adaln_ready = True
     return model
+
+
+def adaln_mods(model, c):
+    """All blocks' adaLN modulation vectors (N, 28 * 6C) from the conditioning c, in one GEMM."""
+    h = F.silu(c)
+    if getattr(model, "_fc1bench_adaln_q", None) is not None:
+        from .adaln import w8a16_linear
+        return w8a16_linear(h.contiguous(), model._fc1bench_adaln_q, model._fc1bench_adaln_s,
+                            model._fc1bench_adaln_b)
+    return F.linear(h, model._fc1bench_adaln_w, model._fc1bench_adaln_b)
 
 
 def _int_gemm(layer, q, s, out_dtype=torch.float16):
@@ -324,7 +355,7 @@ def fused_dit_forward(model, x, t, y, block_hook=None, fast=FAST_DEFAULT):
     eps = model.blocks[0].norm1.eps
     six = 6 * hidden
     # All 28 adaLN projections in one GEMM on SiLU(c) (same input for every block).
-    mods = F.linear(F.silu(c), model._fc1bench_adaln_w, model._fc1bench_adaln_b)   # (N, 28*6C)
+    mods = adaln_mods(model, c)                               # (N, 28*6C)
     xs = x.reshape(m, hidden).contiguous()
     pending = None                                            # (fc2 output, mod, gate offset)
     for i, blk in enumerate(model.blocks):
@@ -371,7 +402,7 @@ def fused_dit_forward_v3(model, x, t, y, block_hook=None, fast=FAST_DEFAULT, tri
     m = n_img * tokens
     eps = model.blocks[0].norm1.eps
     six = 6 * hidden
-    mods = F.linear(F.silu(c), model._fc1bench_adaln_w, model._fc1bench_adaln_b).contiguous()
+    mods = adaln_mods(model, c).contiguous()
     xs = x.reshape(m, hidden).contiguous()
     for i, blk in enumerate(model.blocks):
         if block_hook is not None:
@@ -420,7 +451,7 @@ def fused_dit_forward_v4(model, x, t, y, block_hook=None, fast=FAST_DEFAULT, var
     m = n_img * tokens
     eps = model.blocks[0].norm1.eps
     six = 6 * hidden
-    mods = F.linear(F.silu(c), model._fc1bench_adaln_w, model._fc1bench_adaln_b).contiguous()
+    mods = adaln_mods(model, c).contiguous()
     xs = x.reshape(m, hidden).contiguous()
 
     def plain(q, s, lin):
@@ -466,7 +497,10 @@ def fused_forward_with_cfg(model, x, t, y, cfg_scale, block_hook=None, fast=FAST
     """Same CFG combination as the official DiT.forward_with_cfg (guidance on 3 channels)."""
     half = x[: len(x) // 2]
     combined = torch.cat([half, half], dim=0)
-    if version == 4:
+    if version == "w4":
+        from .w4a8 import fused_dit_forward_w4
+        model_out = fused_dit_forward_w4(model, combined, t, y, block_hook, fast)
+    elif version == 4:
         variant, group = V4_VARIANTS[v4]
         model_out = fused_dit_forward_v4(model, combined, t, y, block_hook, fast, variant, group, tuning)
     elif version == 3:

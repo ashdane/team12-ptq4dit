@@ -1,0 +1,40 @@
+W1130 12:05:26.953000 39085 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+  warn_once(
+W1130 12:06:08.647000 39085 torch/_inductor/utils.py:1806] [0/0] Not enough SMs to use max_autotune_gemm mode
+{"framework": "torchao", "variant": "w8a8_dynamic", "batch": 4, "torchao_version": "0.18.0", "resident_bytes": 938738688, "median_ms": 38.8853759765625, "step_peak_bytes": 964692992, "status": "ok", "wall_s": 235.8007771979992}
+  warn_once(
+{"framework": "torchao", "variant": "w8a8_dynamic", "batch": 8, "torchao_version": "0.18.0", "resident_bytes": 943342592, "median_ms": 89.25081634521484, "step_peak_bytes": 961038336, "status": "ok", "wall_s": 349.79949846099953}
+  warn_once(
+{"framework": "torchao", "variant": "w8a8_dynamic", "batch": 16, "torchao_version": "0.18.0", "resident_bytes": 943342592, "median_ms": 196.26751708984375, "step_peak_bytes": 961693696, "status": "failed", "error": "RuntimeError: Failed to import diffusers.models.autoencoders.autoencoder_kl because of the following error (look up to see its traceback):\nname 'logger' is not defined", "wall_s": 348.07059952599957}
+  warn_once(
+{"framework": "torchao", "variant": "w8a8_dynamic", "batch": 32, "torchao_version": "0.18.0", "resident_bytes": 937329664, "median_ms": 425.1627502441406, "step_peak_bytes": -4440064, "status": "ok", "wall_s": 629.5457882039991}
+  torch.onnx.export(wrapper, (x, t, y), str(path), opset_version=17, dynamo=False, **kw)
+  if not condition:
+  h = w = int(x.shape[1] ** 0.5)
+[11/30/2026-12:32:14] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:32:14] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "fp16", "batch": 4, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 0.8137888490000478}
+[11/30/2026-12:32:32] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:32:32] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8", "batch": 4, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 18.307585567999922}
+[11/30/2026-12:33:02] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:33:02] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "fp16", "batch": 8, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 0.7154272839998157}
+[11/30/2026-12:33:21] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:33:21] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8", "batch": 8, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 19.094816579001417}
+[11/30/2026-12:33:51] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:33:51] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "fp16", "batch": 16, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 0.7157828350009368}
+[11/30/2026-12:34:11] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:34:11] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8", "batch": 16, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 19.66772583599959}
+[11/30/2026-12:34:31] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:34:31] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8_sq", "batch": 16, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 19.903495251001004}
+[11/30/2026-12:34:58] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:34:58] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "fp16", "batch": 32, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 0.777903778000109}
+[11/30/2026-12:35:18] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[11/30/2026-12:35:18] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8", "batch": 32, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "status": "failed", "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'", "wall_s": 20.27343229700091}
