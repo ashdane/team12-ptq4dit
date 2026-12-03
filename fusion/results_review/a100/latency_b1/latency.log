@@ -1,0 +1,85 @@
+[ref ] fp32 b1
+[run ] fp16  b1   sdpa_pure16
+       median 19.07 ms  p90 19.47 ms
+[run ] int8  b1   sdpa_pure16
+       median 35.41 ms  p90 35.94 ms
+[run ] fp16  b1   sdpa_pure16_compile
+       median 7.51 ms  p90 7.57 ms
+[run ] int8  b1   sdpa_pure16_compile
+       median 25.88 ms  p90 26.37 ms
+[run ] fp16  b1   sdpa_graph_pure16
+       median 6.57 ms  p90 8.25 ms
+[run ] int8  b1   sdpa_graph_pure16
+       median 8.68 ms  p90 10.65 ms
+[run ] fp16  b1   sdpa_graph_pure16_compile
+       median 4.56 ms  p90 5.72 ms
+[run ] int8  b1   sdpa_graph_pure16_compile
+       median 6.64 ms  p90 6.65 ms
+[run ] int8  b1   sdpa_pure16_v4
+  cutlass plain M=512 N=3456 K=1152: (128, 128, 128, 64, 64, 3) 18.4 us (221 TOPS)
+  cutlass res M=512 N=1152 K=1152: (64, 128, 128, 32, 64, 4) 10.1 us (134 TOPS)
+       median 28.56 ms  p90 30.69 ms
+[run ] int8  b1   sdpa_pure16_compile_v4
+       median 29.15 ms  p90 30.03 ms
+[run ] int8  b1   sdpa_graph_pure16_v4
+       median 4.21 ms  p90 4.28 ms
+[run ] int8  b1   sdpa_graph_pure16_compile_v4
+       median 4.15 ms  p90 4.15 ms
+[run ] int8  b1   sdpa_pure16_v4c
+  cutlass plain M=512 N=4608 K=1152: (128, 128, 64, 64, 64, 3) 28.2 us (193 TOPS)
+  cutlass res M=512 N=1152 K=4608: (64, 128, 128, 32, 64, 4) 22.7 us (239 TOPS)
+       median 27.37 ms  p90 28.00 ms
+[run ] int8  b1   sdpa_pure16_compile_v4c
+       median 28.11 ms  p90 28.85 ms
+[run ] int8  b1   sdpa_graph_pure16_v4c
+       median 3.45 ms  p90 4.32 ms
+[run ] int8  b1   sdpa_graph_pure16_compile_v4c
+       median 3.46 ms  p90 3.46 ms
+[run ] int8  b1   sdpa_graph_pure16_compile_v4_a8
+       median 3.97 ms  p90 4.31 ms
+[run ] int8  b1   sdpa_graph_pure16_compile_v4c_a8
+       median 3.22 ms  p90 4.09 ms
+[run ] w4a8  b1   sdpa_graph_pure16_compile_w4
+       median 5.89 ms  p90 5.89 ms
+[run ] w4a8  b1   sdpa_graph_pure16_compile_w4_g64
+       median 6.96 ms  p90 6.96 ms
+[run ] w4a8  b1   sdpa_graph_pure16_compile_w4_a8
+       median 5.72 ms  p90 5.73 ms
+
+mode   batch scaffold                          median_ms   p90_ms  x_same  x_bestfp16  relL2_fp16  relL2_fp32
+fp16   1     sdpa_pure16                           19.07    19.47   1.00       0.24  -      0.0016
+int8   1     sdpa_pure16                           35.41    35.94   0.54       0.13      0.0144      0.0143
+fp16   1     sdpa_pure16_compile                    7.51     7.57   1.00       0.61  -      0.0013
+int8   1     sdpa_pure16_compile                   25.88    26.37   0.29       0.18      0.0142      0.0142
+fp16   1     sdpa_graph_pure16                      6.57     8.25   1.00       0.69  -      0.0016
+int8   1     sdpa_graph_pure16                      8.68    10.65   0.76       0.53      0.0144      0.0143
+fp16   1     sdpa_graph_pure16_compile              4.56     5.72   1.00       1.00  -      0.0013
+int8   1     sdpa_graph_pure16_compile              6.64     6.65   0.69       0.69      0.0142      0.0142
+fp16   1     sdpa_pure16_v4                        19.07    19.47   1.00       0.24  -      0.0016
+int8   1     sdpa_pure16_v4                        28.56    30.69   0.67       0.16      0.0114      0.0115
+fp16   1     sdpa_pure16_compile_v4                 7.51     7.57   1.00       0.61  -      0.0013
+int8   1     sdpa_pure16_compile_v4                29.15    30.03   0.26       0.16      0.0115      0.0115
+fp16   1     sdpa_graph_pure16_v4                   6.57     8.25   1.00       0.69  -      0.0016
+int8   1     sdpa_graph_pure16_v4                   4.21     4.28   1.56       1.08      0.0114      0.0115
+fp16   1     sdpa_graph_pure16_compile_v4           4.56     5.72   1.00       1.00  -      0.0013
+int8   1     sdpa_graph_pure16_compile_v4           4.15     4.15   1.10       1.10      0.0115      0.0115
+fp16   1     sdpa_pure16_v4c                       19.07    19.47   1.00       0.24  -      0.0016
+int8   1     sdpa_pure16_v4c                       27.37    28.00   0.70       0.17      0.0145      0.0144
+fp16   1     sdpa_pure16_compile_v4c                7.51     7.57   1.00       0.61  -      0.0013
+int8   1     sdpa_pure16_compile_v4c               28.11    28.85   0.27       0.16      0.0144      0.0143
+fp16   1     sdpa_graph_pure16_v4c                  6.57     8.25   1.00       0.69  -      0.0016
+int8   1     sdpa_graph_pure16_v4c                  3.45     4.32   1.91       1.32      0.0145      0.0144
+fp16   1     sdpa_graph_pure16_compile_v4c          4.56     5.72   1.00       1.00  -      0.0013
+int8   1     sdpa_graph_pure16_compile_v4c          3.46     3.46   1.32       1.32      0.0144      0.0143
+fp16   1     sdpa_graph_pure16_compile_v4_a8        4.56     5.72   1.00       1.00  -      0.0013
+int8   1     sdpa_graph_pure16_compile_v4_a8        3.97     4.31   1.15       1.15      0.0115      0.0115
+fp16   1     sdpa_graph_pure16_compile_v4c_a8       4.56     5.72   1.00       1.00  -      0.0013
+int8   1     sdpa_graph_pure16_compile_v4c_a8       3.22     4.09   1.42       1.42      0.0143      0.0142
+fp16   1     sdpa_graph_pure16_compile_w4           4.56     5.72   1.00       1.00  -      0.0013
+w4a8   1     sdpa_graph_pure16_compile_w4           5.89     5.89   0.77       0.77      0.0285      0.0286
+fp16   1     sdpa_graph_pure16_compile_w4_g64       4.56     5.72   1.00       1.00  -      0.0013
+w4a8   1     sdpa_graph_pure16_compile_w4_g64       6.96     6.96   0.66       0.66      0.0263      0.0263
+fp16   1     sdpa_graph_pure16_compile_w4_a8        4.56     5.72   1.00       1.00  -      0.0013
+w4a8   1     sdpa_graph_pure16_compile_w4_a8        5.72     5.73   0.80       0.80      0.0284      0.0285
+
+Saved /content/review/latency_b1/summary.csv

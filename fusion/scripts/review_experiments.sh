@@ -11,6 +11,11 @@
 #                variants, batches 4/8/16/32, with full 50-step sampling time at batches 4 and 32
 #   memory       resident weights by category and step peak per variant (batches 4 and 32)
 #   frameworks   torchao W8A8 and TensorRT FP16 / INT8 / INT8+SmoothQuant on the same CFG step
+#   latency_b1   batch 1 (CFG model batch 2): the same CUDA-graph / compile ablation, INT8-adaLN and W4A8
+#                (RTN weights; GPTQ weights run the same kernels) step latency, and full 50-step sampling time
+#   memory_b1    resident weights and step peak at batch 1
+#   frameworks_b1  torchao W8A8 and TensorRT FP16 / INT8 step latency at batch 1 (no PSNR: the quantizers are
+#                per token or static, so outputs do not depend on the batch size)
 #   gen:<seed>:<images>:<label>[,<label>...]   matched-seed generation per variant (batch 32, 50 DDPM steps,
 #                                              CFG 1.5, sd-vae-ft-ema) into gen_s<seed>/<label>
 #   quality:<seed>:<baseline>:<label>[,...]    ADM evaluator (FID, sFID, IS, Precision, Recall) on gen_s<seed>
@@ -169,6 +174,62 @@ run_frameworks() {
   done_stage frameworks "frameworks/frameworks.json frameworks/frameworks.log frameworks/install.log"
 }
 
+run_latency_b1() {
+  stage_ok latency_b1 && return 0
+  say "latency at batch 1"
+  local sc=""
+  for blk in "" _v4 _v4c; do
+    sc="$sc sdpa_pure16$blk sdpa_pure16_compile$blk sdpa_graph_pure16$blk sdpa_graph_pure16_compile$blk"
+  done
+  sc="$sc sdpa_graph_pure16_compile_v4_a8 sdpa_graph_pure16_compile_v4c_a8 sdpa_graph_pure16_compile_w4"
+  sc="$sc sdpa_graph_pure16_compile_w4_g64 sdpa_graph_pure16_compile_w4_a8"
+  # shellcheck disable=SC2086
+  python3 -u -m fc1bench.latency_bench --dit-repo "$DIT" --checkpoint "$CK" --output "$OUT/latency_b1" \
+    --modes fp16 int8 w4a8 --batches 1 --warmup 10 --repeats 50 \
+    --sampling --sampling-batches 1 --sampling-repeats 3 --scaffolds $sc > "$OUT/latency_b1_raw.log" 2>&1
+  local rc=$?
+  quiet "$OUT/latency_b1_raw.log" "$OUT/latency_b1/latency.log"
+  say "latency_b1 exit $rc"
+  done_stage latency_b1 "latency_b1/summary.csv latency_b1/results.json latency_b1/manifest.json latency_b1/latency.log"
+}
+
+run_memory_b1() {
+  stage_ok memory_b1 && return 0
+  say "memory at batch 1"
+  mkdir -p "$OUT/memory_b1"
+  python3 -u -m fc1bench.memory_report --dit-repo "$DIT" --checkpoint "$CK" --output "$OUT/memory_b1/memory.json" \
+    --batches 1 --configs fp16,fp16,sdpa_graph_pure16_compile int8_v4,int8,sdpa_graph_pure16_compile_v4 \
+      int8_v4c,int8,sdpa_graph_pure16_compile_v4c int8_v4_a8,int8,sdpa_graph_pure16_compile_v4_a8 \
+      int8_v4c_a8,int8,sdpa_graph_pure16_compile_v4c_a8 w4,w4a8,sdpa_graph_pure16_compile_w4 \
+      w4_a8,w4a8,sdpa_graph_pure16_compile_w4_a8 \
+    > "$OUT/memory_b1_raw.log" 2>&1
+  local rc=$?
+  quiet "$OUT/memory_b1_raw.log" "$OUT/memory_b1/memory.log"
+  say "memory_b1 exit $rc"
+  done_stage memory_b1 "memory_b1/memory.json memory_b1/memory.log"
+}
+
+run_frameworks_b1() {
+  stage_ok frameworks_b1 && return 0
+  say "frameworks at batch 1: installing TensorRT / ONNX / torchao into /content/fw-env"
+  mkdir -p "$OUT/frameworks_b1"
+  local FWPY=/content/fw-env/bin/python
+  {
+    [ -x "$FWPY" ] || uv venv -q --system-site-packages --python "$(command -v python3)" /content/fw-env
+    uv pip install -q --python "$FWPY" tensorrt-cu13 || uv pip install -q --python "$FWPY" tensorrt
+    uv pip install -q --python "$FWPY" onnx onnxscript torchao
+    "$FWPY" -c "import torch, tensorrt, onnx, torchao; print('torch', torch.__version__, 'tensorrt', tensorrt.__version__, 'onnx', onnx.__version__, 'torchao', torchao.__version__)"
+  } > "$OUT/frameworks_b1/install.log" 2>&1
+  say "frameworks_b1: run"
+  "$FWPY" -u -m fc1bench.frameworks --dit-repo "$DIT" --checkpoint "$CK" \
+    --output "$OUT/frameworks_b1/frameworks.json" --ref "$REF" --work "$OUT/trt" --batches 1 --psnr-batch 0 \
+    --trt-variants fp16 int8 > "$OUT/frameworks_b1_raw.log" 2>&1
+  local rc=$?
+  quiet "$OUT/frameworks_b1_raw.log" "$OUT/frameworks_b1/frameworks.log"
+  say "frameworks_b1 exit $rc"
+  done_stage frameworks_b1 "frameworks_b1/frameworks.json frameworks_b1/frameworks.log frameworks_b1/install.log"
+}
+
 run_gen() {  # <seed> <images> <label> [<output dir name, default gen_s<seed>>]
   local seed=$1 ns=$2 label=$3 dir=${4:-gen_s$1} args
   local name="${dir}_$label"
@@ -224,6 +285,9 @@ for st in "$@"; do
     latency) run_latency ;;
     memory) run_memory ;;
     frameworks) run_frameworks ;;
+    latency_b1) run_latency_b1 ;;
+    memory_b1) run_memory_b1 ;;
+    frameworks_b1) run_frameworks_b1 ;;
     gen) for label in ${c//,/ }; do run_gen "$a" "$b" "$label" "$d" || say "FAILED gen $label seed $a"; done ;;
     quality) run_quality "$a" "$b" "$c" "$d" || say "FAILED quality seed $a" ;;
     *) say "unknown stage $st" ;;

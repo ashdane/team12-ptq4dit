@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="712" viewBox="0 0 1200 712" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F5FBF"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9CA3AF"/></marker></defs>
+<rect width="1200" height="712" fill="white"/>
+<text x="30" y="30" font-size="22" fill="#111827" text-anchor="start" font-weight="bold" >Attention half</text>
+<text x="30" y="66" font-size="18" fill="#6B7280" text-anchor="start" font-weight="bold" >FP16 baseline (compiled)</text>
+<text x="30" y="196" font-size="18" fill="#1F5FBF" text-anchor="start" font-weight="bold" >Ours: W8A8 (v4)</text>
+<rect x="30" y="76" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="101.0" y="111.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >LayerNorm</text>
+<text x="101.0" y="135.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ modulate</text>
+<rect x="220" y="76" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="291.0" y="111.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >qkv GEMM</text>
+<text x="291.0" y="135.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16 × FP16</text>
+<rect x="410" y="76" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="481.0" y="111.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >attention</text>
+<text x="481.0" y="135.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16</text>
+<rect x="790" y="76" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="861.0" y="111.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >proj GEMM</text>
+<text x="861.0" y="135.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16 × FP16</text>
+<rect x="980" y="76" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="1051.0" y="111.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >gate × out</text>
+<text x="1051.0" y="135.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ residual</text>
+<rect x="30" y="206" width="142" height="80" rx="7" fill="white" stroke="#C2571A" stroke-width="2.6"/>
+<text x="101.0" y="229.6" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >LayerNorm</text>
+<text x="101.0" y="253.2" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ modulate</text>
+<text x="101.0" y="276.8" font-size="20" fill="#C2571A" text-anchor="middle" font-weight="bold" >+ quantize</text>
+<rect x="220" y="206" width="142" height="80" rx="7" fill="white" stroke="#1F5FBF" stroke-width="2.6"/>
+<text x="291.0" y="241.39999999999998" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >qkv GEMM</text>
+<text x="291.0" y="265.0" font-size="20" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8 × INT8</text>
+<rect x="410" y="206" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="481.0" y="241.39999999999998" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >attention</text>
+<text x="481.0" y="265.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16</text>
+<rect x="600" y="206" width="142" height="80" rx="7" fill="white" stroke="#C2571A" stroke-width="2.6"/>
+<text x="671.0" y="241.39999999999998" font-size="20" fill="#C2571A" text-anchor="middle" font-weight="bold" >quantize</text>
+<text x="671.0" y="265.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >per token</text>
+<rect x="790" y="206" width="332" height="80" rx="7" fill="white" stroke="#1F5FBF" stroke-width="2.6"/>
+<text x="956.0" y="241.39999999999998" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >proj GEMM: <tspan fill="#1F5FBF" font-weight="bold">INT8 × INT8</tspan></text>
+<text x="956.0" y="265.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ gate × out + residual</text>
+<path d="M175,116.0 L217,116.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M365,116.0 L407,116.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M555,116.0 L787,116.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M935,116.0 L977,116.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M175,246.0 L217,246.0" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="196.0" y="238.0" font-size="15" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8</text>
+<path d="M365,246.0 L407,246.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M555,246.0 L597,246.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M745,246.0 L787,246.0" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="766.0" y="238.0" font-size="15" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8</text>
+<path d="M790,165 L790,172 L1122,172 L1122,165" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="956.0" y="192" font-size="17" fill="#6B7280" text-anchor="middle" font-weight="normal" font-style="italic">one kernel in ours</text>
+<text x="30" y="330" font-size="22" fill="#111827" text-anchor="start" font-weight="bold" >MLP half</text>
+<text x="30" y="366" font-size="18" fill="#6B7280" text-anchor="start" font-weight="bold" >FP16 baseline (compiled)</text>
+<text x="30" y="496" font-size="18" fill="#1F5FBF" text-anchor="start" font-weight="bold" >Ours: W8A8 (v4)</text>
+<rect x="30" y="376" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="101.0" y="411.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >LayerNorm</text>
+<text x="101.0" y="435.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ modulate</text>
+<rect x="220" y="376" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="291.0" y="411.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc1 GEMM</text>
+<text x="291.0" y="435.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16 × FP16</text>
+<rect x="410" y="376" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="481.0" y="423.2" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >GELU</text>
+<rect x="600" y="376" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="671.0" y="411.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc2 GEMM</text>
+<text x="671.0" y="435.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16 × FP16</text>
+<rect x="790" y="376" width="142" height="80" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="861.0" y="411.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >gate × out</text>
+<text x="861.0" y="435.0" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ residual</text>
+<rect x="30" y="506" width="142" height="80" rx="7" fill="white" stroke="#C2571A" stroke-width="2.6"/>
+<text x="101.0" y="529.6" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >LayerNorm</text>
+<text x="101.0" y="553.2" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ modulate</text>
+<text x="101.0" y="576.8000000000001" font-size="20" fill="#C2571A" text-anchor="middle" font-weight="bold" >+ quantize</text>
+<rect x="220" y="506" width="332" height="80" rx="7" fill="white" stroke="#1F5FBF" stroke-width="2.6"/>
+<text x="386.0" y="529.6" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc1 GEMM: <tspan fill="#1F5FBF" font-weight="bold">INT8 × INT8</tspan></text>
+<text x="386.0" y="553.2" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ GELU</text>
+<text x="386.0" y="576.8000000000001" font-size="20" fill="#C2571A" text-anchor="middle" font-weight="bold" >+ quantize per 128 columns</text>
+<rect x="600" y="506" width="332" height="80" rx="7" fill="white" stroke="#1F5FBF" stroke-width="2.6"/>
+<text x="766.0" y="541.4000000000001" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc2 GEMM: <tspan fill="#1F5FBF" font-weight="bold">INT8 × INT8</tspan></text>
+<text x="766.0" y="565.0000000000001" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ gate × out + residual</text>
+<path d="M175,416.0 L217,416.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M365,416.0 L407,416.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M555,416.0 L597,416.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M745,416.0 L787,416.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M935,416.0 L1017,416.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M175,546.0 L217,546.0" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="196.0" y="538.0" font-size="15" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8</text>
+<path d="M555,546.0 L597,546.0" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="576.0" y="538.0" font-size="15" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8</text>
+<path d="M935,546.0 L1017,546.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M220,465 L220,472 L552,472 L552,465" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="386.0" y="492" font-size="17" fill="#6B7280" text-anchor="middle" font-weight="normal" font-style="italic">one kernel in ours</text>
+<path d="M600,465 L600,472 L932,472 L932,465" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="766.0" y="492" font-size="17" fill="#6B7280" text-anchor="middle" font-weight="normal" font-style="italic">one kernel in ours</text>
+<text x="1028" y="423.0" font-size="19" fill="#6B7280" text-anchor="start" font-weight="normal" >next block</text>
+<text x="1028" y="553.0" font-size="19" fill="#6B7280" text-anchor="start" font-weight="normal" >next block</text>
+<rect x="30" y="615" width="30" height="20" rx="4" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="70" y="631" font-size="18" fill="#1F2937" text-anchor="start" font-weight="normal" >FP16 op</text>
+<rect x="165.3" y="615" width="30" height="20" rx="4" fill="white" stroke="#1F5FBF" stroke-width="2.6"/>
+<text x="205.3" y="631" font-size="18" fill="#1F2937" text-anchor="start" font-weight="normal" >INT8 tensor-core GEMM</text>
+<rect x="439.2" y="615" width="30" height="20" rx="4" fill="white" stroke="#C2571A" stroke-width="2.6"/>
+<text x="479.2" y="631" font-size="18" fill="#1F2937" text-anchor="start" font-weight="normal" >Triton kernel that writes INT8</text>
+<path d="M802.2,625 L842.2,625" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="852.2" y="631" font-size="18" fill="#1F2937" text-anchor="start" font-weight="normal" >INT8 tensor</text>
+<path d="M987.1,625 L1027.1,625" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<text x="1037.1" y="631" font-size="18" fill="#1F2937" text-anchor="start" font-weight="normal" >FP16 tensor</text>
+<text x="30" y="668" font-size="18" fill="#6B7280" text-anchor="start" font-weight="normal" >Weights: INT8, one scale per output channel, set offline.   Kept in FP16: residual stream, attention.</text>
+<text x="30" y="694" font-size="18" fill="#6B7280" text-anchor="start" font-weight="normal" >Activations: INT8, one scale per token (fc1 output: one per 128 columns), computed on the fly.</text>
+</svg>
