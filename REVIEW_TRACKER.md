@@ -20,6 +20,7 @@ the ADM evaluator on 10,000 images per variant (batch 32, 50 DDPM steps, CFG 1.5
 | 4 | Complete 10,000-image FID, repeat over multiple seeds | ✅ done: three seeds at 10,000 images; L4 now also at 10,000 |
 | 5 | Group-wise W4A8: memory savings vs quality | ✅ done, including two 10,000-image FIDs |
 | 6 | Actual memory footprint vs FP16 (adaLN copy) | ✅ done (A100, L4) |
+| 7 | Batch 1: latency, CUDA Graphs ablation, frameworks, memory | ✅ done (A100, L4) |
 
 **How it was run.** VM setup: [colab_setup.sh](fusion/scripts/colab_setup.sh). Experiment driver, with one resumable
 stage per item: [review_experiments.sh](fusion/scripts/review_experiments.sh), plus
@@ -261,6 +262,63 @@ weights as INT8 with per-channel scales cuts W8A8 to 0.50×, and it costs no qua
 for v4, and 28.41 dB vs 28.86 dB for v4c. It also leaves the A100 step time unchanged or slightly better
 (v4c b32: 50.53 vs 50.78 ms).
 
+## 7. Batch 1
+
+Code: stages `latency_b1`, `memory_b1` and `frameworks_b1` in
+[review_experiments.sh](fusion/scripts/review_experiments.sh), run as
+`review_experiments.sh <gpu> env latency_b1 memory_b1 frameworks_b1`. One image per step, so the CFG model batch is
+2 (512 tokens). Same software as items 1–6. W4A8 uses round-to-nearest weights, which run the same kernels as the
+GPTQ weights. Quality is not re-measured: the activation quantizers are per token, so outputs do not depend on the
+batch size. The output error vs FP32 at batch 1 is within 3–7% of the batch-4 value for every variant (v4 0.0114 vs
+0.0118, v4c 0.0143 vs 0.0138 on L4), and the difference comes from the different images in the batch. Results:
+`fusion/results_review/{a100,l4}/{latency_b1,memory_b1,frameworks_b1}/`.
+
+- [x] CUDA Graphs / compile ablation for FP16, v4 and v4c (A100, L4)
+- [x] INT8 adaLN and W4A8 step latency (A100, L4)
+- [x] 50-step sampling time for one image (A100, L4)
+- [x] TensorRT FP16 / INT8 and torchao W8A8 (A100, L4)
+- [x] Resident weights and step peak (A100, L4)
+
+Step latency in ms at batch 1:
+
+| Setting (applied to both) | A100 FP16 | A100 v4 | A100 v4c | L4 FP16 | L4 v4 | L4 v4c |
+|---|---:|---:|---:|---:|---:|---:|
+| eager | 19.07 | 28.56 | 27.37 | 18.52 | 28.15 | 27.48 |
+| compile | 7.51 | 29.15 | 28.11 | 14.18 | 28.48 | 27.20 |
+| CUDA Graphs | 6.57 | 4.21 | 3.45 | 16.49 | 9.23 | 8.61 |
+| compile + CUDA Graphs | 4.56 | 4.15 | 3.46 | 13.52 | 9.01 | 8.36 |
+
+All variants with compile + CUDA Graphs, and the other frameworks with CUDA-graph replay. The 50-step time is the full
+DDPM loop for one image, without the VAE decode:
+
+| Implementation | A100 step (ms) | A100 vs our FP16 | A100 50 steps (s) | L4 step (ms) | L4 vs our FP16 | L4 50 steps (s) | step peak (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ours FP16 | 4.56 | 1.00× | 0.30 | 13.52 | 1.00× | 0.72 | 1,343 |
+| TensorRT FP16 | 4.92 | 0.93× | | 12.37 | 1.09× | | |
+| torchao W8A8 dynamic | 4.95 | 0.92× | | 11.40 | 1.19× | | |
+| TensorRT INT8 (static per-tensor) | 4.68 | 0.97× | | 9.14 | 1.48× | | |
+| v4 | 4.15 | 1.10× | 0.28 | 9.01 | 1.50× | 0.50 | 896 |
+| v4c | 3.46 | 1.32× | 0.24 | 8.36 | 1.62× | 0.48 | 898 |
+| v4 + INT8 adaLN | 3.97 | 1.15× | 0.27 | 8.27 | 1.64× | 0.46 | 684 |
+| v4c + INT8 adaLN | 3.22 | 1.42× | 0.23 | 7.52 | 1.80× | 0.44 | 686 |
+| W4A8, 128-col. groups | 5.89 | 0.77× | 0.37 | 10.92 | 1.24× | 0.60 | 691 |
+| W4A8, 64-col. groups | 6.96 | 0.66× | 0.42 | 12.58 | 1.08× | 0.69 | |
+| W4A8 + INT8 adaLN | 5.72 | 0.80× | 0.36 | 10.13 | 1.34× | 0.56 | 479 |
+
+The step peak is from the memory report, identical on A100 and L4. Resident weights are as in item 6.
+
+**Answer.** W8A8 is still faster than FP16 at batch 1, but by less than at larger batches. With compile and CUDA
+Graphs on both, v4c is 1.32× faster than FP16 on A100 (1.50× at batch 4, 1.79× at batch 32) and 1.62× on L4. v4 is
+1.10× and 1.50×. Storing the adaLN weights as INT8 matters more at batch 1 than at batch 32, because reading them is
+a larger share of a short step: v4c + INT8 adaLN is the fastest variant on both GPUs, at 1.42× (A100) and 1.80× (L4).
+Against TensorRT FP16 it is 1.53× (A100) and 1.64× (L4) faster, and it also beats TensorRT INT8 on both. On A100, our
+compiled FP16 with graphs is faster than TensorRT FP16 at batch 1 (4.56 vs 4.92 ms).
+
+Without CUDA Graphs, W8A8 loses at batch 1 on both GPUs. v4 and v4c take 27–29 ms per step whether eager or
+compiled, on both GPUs, which is the time the CPU needs to launch the fused blocks' kernels from Python. On A100 this
+makes them 3.6–3.9× slower than compiled FP16. W4A8 is slower than FP16 on A100 (0.66–0.80×) and slower than every
+W8A8 variant on both GPUs.
+
 ---
 
 ## Run log
@@ -270,4 +328,8 @@ for v4, and 28.41 dB vs 28.86 dB for v4c. It also leaves the A100 step time unch
 | 11-30 | L4 | t12-rl4 | setup; seed-2 generation, paused at 3,264 FP16 images; tests, GPTQ, paired, latency, memory, torchao; seed-2 generation resumed and finished; ADM seed 2; TensorRT; W4A8 g64 latency and memory | ≈ 18 |
 | 11-30 | A100 | t12-ra100 | after ~1.7 h of "Service Unavailable": setup; seed-3 generation; tests, GPTQ, paired, latency, memory, TensorRT, torchao; ADM seed 3; W4A8 g64 runs; W4A8 FIDs | ≈ 35 |
 
-Total: 53.45 compute units (balance 64.21 → 10.76). Both sessions are stopped.
+| 12-03 | L4 | t12-b1l4 | batch 1: env, latency_b1, memory_b1, frameworks_b1 | |
+| 12-03 | A100 | t12-b1a100 | batch 1: env, latency_b1, memory_b1, frameworks_b1 | |
+
+Total: 53.45 compute units (balance 64.21 → 10.76). Both sessions are stopped. The batch-1 runs used 4.84 units for
+both GPUs together (balance 10.56 → 5.72); both sessions are stopped.

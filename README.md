@@ -1,6 +1,6 @@
 # Team 12 · Quantized DiT-XL/2 inference
 
-Our approach accelerates image generation with DiT-XL/2 by running its attention and MLP projections in INT8. At batch 32, it reduced median denoising-step latency from **91.10 to 69.08 ms on A100 (1.32×)** and from **474.46 to 310.04 ms on L4 (1.53×)**. These speedups are relative to the fastest compiled FP16 configuration measured on the same GPU. In the [full benchmark of all kernel versions](#full-benchmark-of-all-kernel-versions), v4 reached **1.42× on A100 and 2.05× on L4** at batch 32, and v4c reached **1.79× on A100**. With 10,000 generated images on A100, v4 scored an FID of **6.25**, against 6.50 for FP32. Over three seeds of 10,000 images, v4 scored **6.39 ± 0.12** against **6.61 ± 0.11** for FP16. At batch 32, v4c is **1.46× faster than TensorRT FP16 on A100 and 1.71× on L4**. [Reviewer experiments](#reviewer-experiments). PTQ4DiT is the research baseline. The repository also includes the authors’ released implementation. [PTQ4DiT code and usage](external/PTQ4DiT-main/README.md)
+Our approach accelerates image generation with DiT-XL/2 by running its attention and MLP projections in INT8. At batch 32, it reduced median denoising-step latency from **91.10 to 69.08 ms on A100 (1.32×)** and from **474.46 to 310.04 ms on L4 (1.53×)**. These speedups are relative to the fastest compiled FP16 configuration measured on the same GPU. In the [full benchmark of all kernel versions](#full-benchmark-of-all-kernel-versions), v4 reached **1.42× on A100 and 2.05× on L4** at batch 32, and v4c reached **1.79× on A100**. With 10,000 generated images on A100, v4 scored an FID of **6.25**, against 6.50 for FP32. Over three seeds of 10,000 images, v4 scored **6.39 ± 0.12** against **6.61 ± 0.11** for FP16. At batch 32, v4c is **1.46× faster than TensorRT FP16 on A100 and 1.71× on L4**. At batch 1, v4c is **1.32× faster than FP16 on A100 and 1.62× on L4**. [Reviewer experiments](#reviewer-experiments). PTQ4DiT is the research baseline. The repository also includes the authors’ released implementation. [PTQ4DiT code and usage](external/PTQ4DiT-main/README.md)
 
 ## How our approach works
 
@@ -170,6 +170,36 @@ W4A8 stores each projection weight as 4-bit codes with one scale per 128 or 64 i
 
 GPTQ lowered the mean relative output error of the 112 projections from 9.2e-3 with round-to-nearest to 3.0e-3 with 128-column groups and 2.3e-3 with 64-column groups. On the paired check, round-to-nearest W4A8 with 128-column groups reached 20.65 dB on A100.
 
+### Batch 1
+
+One image per step, so the guidance model batch is 2 (512 tokens). The software and timing are the same as above. Image quality was not measured again: the activation scales are per token, so the outputs do not depend on the batch size. W4A8 uses round-to-nearest weights, which run the same kernels as the GPTQ weights. [Tracker, item 7](REVIEW_TRACKER.md#7-batch-1) · [A100 results](fusion/results_review/a100/latency_b1/) · [L4 results](fusion/results_review/l4/latency_b1/)
+
+Step latency at batch 1:
+
+| Setting | A100 FP16 | A100 v4 | A100 v4c | L4 FP16 | L4 v4 | L4 v4c |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Eager | 19.07 ms | 28.56 ms | 27.37 ms | 18.52 ms | 28.15 ms | 27.48 ms |
+| Compile | 7.51 ms | 29.15 ms | 28.11 ms | 14.18 ms | 28.48 ms | 27.20 ms |
+| CUDA graphs | 6.57 ms | 4.21 ms | 3.45 ms | 16.49 ms | 9.23 ms | 8.61 ms |
+| Compile + CUDA graphs | 4.56 ms | 4.15 ms | 3.46 ms | 13.52 ms | 9.01 ms | 8.36 ms |
+
+All versions below use compile and CUDA graphs, and the other frameworks use CUDA-graph replay. The 50-step time is the full sampling loop for one image, without the VAE decoder. The step peak is the same on A100 and L4.
+
+| Implementation | A100 step | vs our FP16 | A100 50 steps | L4 step | vs our FP16 | L4 50 steps | Step peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Our FP16 | 4.56 ms | 1.00× | 0.30 s | 13.52 ms | 1.00× | 0.72 s | 1,343 MiB |
+| TensorRT FP16 | 4.92 ms | 0.93× | | 12.37 ms | 1.09× | | |
+| torchao W8A8 | 4.95 ms | 0.92× | | 11.40 ms | 1.19× | | |
+| TensorRT INT8 | 4.68 ms | 0.97× | | 9.14 ms | 1.48× | | |
+| v4 | 4.15 ms | 1.10× | 0.28 s | 9.01 ms | 1.50× | 0.50 s | 896 MiB |
+| v4c | 3.46 ms | 1.32× | 0.24 s | 8.36 ms | 1.62× | 0.48 s | 898 MiB |
+| v4 with INT8 adaLN | 3.97 ms | 1.15× | 0.27 s | 8.27 ms | 1.64× | 0.46 s | 684 MiB |
+| v4c with INT8 adaLN | 3.22 ms | 1.42× | 0.23 s | 7.52 ms | 1.80× | 0.44 s | 686 MiB |
+| W4A8, 128-column groups | 5.89 ms | 0.77× | 0.37 s | 10.92 ms | 1.24× | 0.60 s | 691 MiB |
+| W4A8 with INT8 adaLN | 5.72 ms | 0.80× | 0.36 s | 10.13 ms | 1.34× | 0.56 s | 479 MiB |
+
+With compile and CUDA graphs on both, v4c is 1.32× faster than FP16 on A100 and 1.62× on L4, against 1.79× and 2.05× at batch 32. INT8 adaLN weights help more at batch 1, where reading them is a larger share of the step: v4c with INT8 adaLN is the fastest version on both GPUs, 1.53× faster than TensorRT FP16 on A100 and 1.64× on L4. Without CUDA graphs, v4 and v4c take 27–29 ms per step on both GPUs, eager or compiled. This is the time the CPU needs to launch the fused blocks' kernels from Python.
+
 ### Run the reviewer experiments
 
 After step 1 of [Run our approach](#run-our-approach), run the following from `fusion/` on each runtime. The setup script also downloads the ImageNet reference batch and installs the evaluator environment in the background. Each stage of the driver can be resumed, and it packs its results into `/content/review/pkg/`. TensorRT, ONNX and torchao install into a separate environment at `/content/fw-env`. [Driver](fusion/scripts/review_experiments.sh) · [W4A8 64-column runs](fusion/scripts/review_extra.sh) · [Table builder](fusion/scripts/review_tables.py)
@@ -180,6 +210,7 @@ bash scripts/review_experiments.sh a100 env tests gptq paired latency memory fra
   gen:3:10000:fp16,int8_v4,int8_v4c quality:3:fp16:fp16,int8_v4,int8_v4c \
   gen:1:10000:w4_gptq quality:1:w4_gptq:w4_gptq
 bash scripts/review_extra.sh a100 yes
+bash scripts/review_experiments.sh a100 env latency_b1 memory_b1 frameworks_b1
 ```
 
 With the stage results copied to `fusion/results_review/<gpu>/`, `python3 fusion/scripts/review_tables.py` writes the full tables.
@@ -279,3 +310,5 @@ The CSV and JSON reports contain FID, spatial FID, Inception Score, precision, a
 | [fusion/results_review/](fusion/results_review/) | Results of the reviewer experiments on A100 and L4, and the [tables built from them](fusion/results_review/tables.md). [Tracker](REVIEW_TRACKER.md) |
 | [baseline/](baseline/README.md) | Earlier W8A8 and W4A8 implementations, calibration experiments, quality comparisons, and profiling |
 | [external/PTQ4DiT-main/](external/PTQ4DiT-main/README.md) | The paper authors’ calibration and inference code |
+| [PROJECT_REPORT.md](PROJECT_REPORT.md) | Project report: approach, results, and comparison with related work ([PDF](PROJECT_REPORT.pdf)) |
+| [slides.tex](slides.tex) | Final evaluation slides ([PDF](slides.pdf)), with their figures in [figures/](figures/) |

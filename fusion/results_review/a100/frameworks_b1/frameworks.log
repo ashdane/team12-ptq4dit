@@ -1,0 +1,12 @@
+W1203 18:09:15.505000 8552 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+  warn_once(
+{"framework": "torchao", "variant": "w8a8_dynamic", "batch": 1, "torchao_version": "0.18.0", "resident_bytes": 938738688, "median_ms": 4.9541120529174805, "step_peak_allocated_bytes": 964398080, "status": "ok", "wall_s": 167.05973414000005}
+  torch.onnx.export(wrapper, (x, t, y), str(path), opset_version=19, dynamo=False, **kw)
+  if not condition:
+  h = w = int(x.shape[1] ** 0.5)
+[12/03/2026-18:12:36] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[12/03/2026-18:12:36] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "fp16", "batch": 1, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "build_s": 51.04155841299985, "engine_bytes": 1353306660, "median_ms": 4.921855926513672, "activation_bytes": 11404800, "device_used_bytes": 2023686144, "torch_allocated_delta_bytes": 133120, "status": "ok", "wall_s": 55.407825342000024}
+[12/03/2026-18:13:46] [TRT] [W] ModelImporter.cpp:1082: Make sure input t has Int64 binding.
+[12/03/2026-18:13:46] [TRT] [W] ModelImporter.cpp:1082: Make sure input y has Int64 binding.
+{"framework": "tensorrt", "variant": "int8", "batch": 1, "tensorrt_version": "11.5.0.63", "onnx_export": "torchscript", "qdq_projections": 112, "build_s": 61.88222012999995, "engine_bytes": 1025761476, "median_ms": 4.6827521324157715, "activation_bytes": 9045504, "device_used_bytes": 1690238976, "torch_allocated_delta_bytes": 99328, "status": "ok", "wall_s": 81.10229937699978}
