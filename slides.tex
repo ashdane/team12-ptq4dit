@@ -1,0 +1,526 @@
+%% =====================================================================================
+%% Team 12 -- Accelerating Quantized Diffusion Transformers: W8A8 inference for DiT-XL/2
+%% Build: tectonic slides.tex   (or: pdflatex slides.tex, twice)
+%% Figures are drawn with TikZ / pgfplots from the measured numbers in README.md, REVIEW_TRACKER.md and
+%% fusion/results_full/*/nsys/nsys_summary.csv. The one raster image is figures/showcase_a100_slide.jpg,
+%% cropped from fusion/results_full/a100/showcase/showcase_grid_a100.png.
+%% =====================================================================================
+\documentclass[aspectratio=169,11pt,t]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ------------------------------------------------------------------ palette (text and marks only; every background stays white)
+\definecolor{ink}{HTML}{111827}
+\definecolor{body}{HTML}{1F2937}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{rule}{HTML}{D1D5DB}
+\definecolor{accent}{HTML}{1F5FBF}   % A100, INT8 GEMMs, our method
+\definecolor{second}{HTML}{C2571A}   % L4, quantize kernels
+\definecolor{grey1}{HTML}{9CA3AF}
+\definecolor{grey2}{HTML}{D1D5DB}
+\definecolor{good}{HTML}{15803D}
+\definecolor{bad}{HTML}{B91C1C}
+
+% ------------------------------------------------------------------ plain white look
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=body,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=8mm,rightskip=8mm,sep=0pt,vmode]{frametitle}%
+    \vspace*{3.2mm}%
+    {\fontsize{14}{17}\selectfont\bfseries\insertframetitle\par}%
+    \vspace*{1.2mm}%
+    {\color{rule}\rule{\dimexpr\paperwidth-16mm\relax}{0.5pt}\par}%
+  \end{beamercolorbox}%
+  \vspace*{-1.5mm}}
+\setbeamertemplate{footline}{%
+  \hfill{\fontsize{7}{8}\selectfont\color{muted}Team 12\enspace$\cdot$\enspace\insertframenumber\hspace*{8mm}}\vspace*{3mm}}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\textcolor{accent}{\scriptsize$\blacktriangleright$}}}
+\setbeamertemplate{itemize subitem}{\textcolor{muted}{\tiny$\bullet$}}
+\setbeamertemplate{enumerate item}{\textcolor{accent}{\bfseries\insertenumlabel.}}
+
+\newenvironment{tl}{\begin{itemize}\setlength{\itemsep}{2.5pt}\setlength{\leftmargini}{4mm}}{\end{itemize}}
+\newcommand{\hd}[1]{{\small\bfseries\color{ink}#1\par}\vspace{1.2mm}}
+\newcommand{\bn}[1]{{\bfseries\color{accent}#1}}
+\newcommand{\sn}[1]{{\scriptsize\color{muted}#1\par}}
+\newcommand{\x}{\ensuremath{\times}}
+
+\tikzset{
+  box/.style={draw=grey1, fill=white, rounded corners=2pt, align=center, inner sep=2.5pt,
+              line width=0.6pt, text=body, font=\scriptsize},
+  i8/.style={box, draw=accent, line width=1.1pt},
+  fz/.style={box, draw=second, line width=1.1pt},
+  fp/.style={box, draw=grey1},
+  arr/.style={-{Stealth[length=3pt,width=3pt]}, line width=0.6pt, draw=muted},
+  arr8/.style={-{Stealth[length=3.4pt,width=3.4pt]}, line width=1.3pt, draw=accent},
+  lab/.style={font=\scriptsize, text=muted, align=center},
+}
+\pgfplotsset{
+  every axis/.append style={font=\scriptsize, axis line style={draw=muted}, tick style={draw=muted},
+    label style={text=body}, tick label style={text=body}},
+}
+
+% block diagram helper: \bx{name}{style}{slot}{span}{top y}{height}{text}
+\newcommand{\bx}[7]{%
+  \node[#2, anchor=north west, minimum width={(#4*20.3-4.3)*1mm}, minimum height=#6] (#1)
+       at ({22mm+#3*20.3mm}, #5) {#7};}
+
+\begin{document}
+
+%% =====================================================================================  TITLE
+\begin{frame}[plain]
+\vspace*{16mm}
+{\footnotesize\bfseries\color{accent}TEAM 12\enspace$\cdot$\enspace FINAL EVALUATION\par}
+\vspace{3mm}
+{\fontsize{22}{26}\selectfont\bfseries\color{ink}Accelerating Quantized\\[0.8mm] Diffusion Transformers\par}
+\vspace{3mm}
+{\large\color{muted}PTQ4DiT-style W8A8 on real INT8 tensor cores: DiT-XL/2 on A100 and L4\par}
+\vspace{2mm}
+{\color{rule}\rule{70mm}{0.6pt}\par}
+\vspace{5mm}
+{\small\textbf{Manikya Pant}\enspace$\cdot$\enspace\textbf{Harshit Goyal}\enspace$\cdot$\enspace\textbf{Daniel Ashish Abraham}\par}
+\vspace{2mm}
+{\footnotesize\color{muted}github.com/ashdane/team12-ptq4dit\par}
+\end{frame}
+
+%% =====================================================================================  1. PROBLEM, EVAL 1, EVAL 2
+\begin{frame}{Problem Statement and Progress}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.315\textwidth}
+\hd{Problem statement}
+\footnotesize
+\begin{tl}
+\item \textbf{Bottleneck:} slow DiT inference: \textbf{5{,}600 GEMMs} per image.
+\item \textbf{Existing approach:} PTQ4DiT quantizes DiT to W8A8, but \emph{simulates} INT8: no speed-up.
+\item \textbf{Objective:} PTQ4DiT-style W8A8 as real INT8 on tensor cores.
+\item \textbf{Target:} FP32-level image quality (FID).
+\end{tl}
+\end{column}
+\begin{column}{0.315\textwidth}
+\hd{Eval 1: baseline}
+\footnotesize
+\begin{tl}
+\item \textbf{Implementation:} Triton INT8 / INT4 GEMMs.
+\item \textbf{Quantization:} per-channel weights, dynamic per-token activations, PTQ4DiT CSB + SSC; tuned tiles.
+\item \textbf{Speed-up:} \bn{1.09\x} A100, \bn{1.26\x} L4.
+\item \textbf{Bottleneck:} quantization is 15\% of the step; INT8 tensor-core use only 42--48\% (A100).
+\end{tl}
+\end{column}
+\begin{column}{0.315\textwidth}
+\hd{\color{accent}Eval 2 $\to$ final: fusion}
+\footnotesize
+\begin{tl}
+\item \textbf{Key idea:} quantize inside the kernels that produce each activation.
+\item \textbf{Implementation:} Triton LayerNorm / GELU kernels; GELU and residual done inside CUTLASS GEMMs (v2 $\to$ v4c).
+\item \textbf{Speed-up:} \bn{1.79\x} A100, \bn{2.05\x} L4.
+\item \textbf{Quality:} FID within $\pm$0.25 of FP16, on 10{,}000 images $\times$ 3 seeds.
+\end{tl}
+\end{column}
+\end{columns}
+
+\vspace{1.5mm}
+\sn{Speed-up per denoising step at batch 32, against compiled FP16 with CUDA Graphs on the same GPU.}
+\end{frame}
+
+%% =====================================================================================  2. LITERATURE AND NOVELTY
+\begin{frame}{Related Literature and Novelty}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\hd{Prior work}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{20mm}@{}}
+\toprule
+\textbf{Work} & \textbf{Idea} & \textbf{Real gain?}\\
+\midrule
+PTQ4DiT\newline{\color{muted}NeurIPS'24} & W8A8 for DiT: CSB + SSC & {\color{bad}No}, simulated\\
+Q-DiT\newline{\color{muted}arXiv'24} & granularity search & {\color{bad}No}, accuracy\\
+ViDiT-Q\newline{\color{muted}ICLR'25} & image / video DiTs & {\color{good}Yes}, 1.4--1.7\x\\
+SVDQuant\newline{\color{muted}ICLR'25} & W4A4 + low-rank & {\color{good}Yes}, 3.0\x\\
+SmoothQuant\newline QServe & W8A8 for LLMs & {\color{good}Yes}, LLMs\\
+TensorRT\newline torchao & general INT8 stacks & {\color{muted}we measure}\\
+\bottomrule
+\end{tabularx}
+\end{column}
+\begin{column}{0.49\textwidth}
+\hd{Our novelty}
+\footnotesize
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\leftmargini}{4mm}
+\item \textbf{Real INT8 for PTQ4DiT-style W8A8.}\\
+  {\scriptsize\color{muted}PTQ4DiT only simulates it. Ours: \bn{1.79\x} (A100), \bn{2.05\x} (L4).}
+\item \textbf{Fusion built around the DiT block:} quantize inside adaLN-LayerNorm and GELU; residual inside the GEMMs.\\
+  {\scriptsize\color{muted}LLM stacks have no adaLN. Non-GEMM time 26.6 $\to$ 4.8\,ms (A100).}
+\item \textbf{adaLN treated as a cost:} one GEMM for all 28 blocks, INT8 weights.\\
+  {\scriptsize\color{muted}Resident memory \bn{0.50\x} of FP16.}
+\item \textbf{Dynamic scales where static ones fail.}\\
+  {\scriptsize\color{muted}TensorRT INT8 (static): 14.4\,dB. Ours: 28.9--32.9\,dB, FID 6.39 vs 6.61.}
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================================  3. METHOD 1: PIPELINE
+\begin{frame}{Method: Pipeline and What We Quantize}
+\centering
+\begin{tikzpicture}[node distance=4.5mm]
+  \tikzset{every node/.append style={minimum height=10mm}}
+  \node[fp, text width=11mm] (in) {class $y$\\noise $z_T$};
+  \node[fp, text width=15mm, right=of in] (cfg) {CFG batch\\$B \to 2B$};
+  \node[i8, text width=26mm, right=of cfg] (dit) {\textbf{DiT-XL/2}: 28 blocks\\112 INT8 GEMMs};
+  \node[fp, text width=14mm, right=of dit] (mix) {guidance\\scale 1.5};
+  \node[fp, text width=14mm, right=of mix] (ddpm) {DDPM\\$z_t \to z_{t-1}$};
+  \node[fp, text width=11mm, right=5mm of ddpm] (vae) {VAE\\decoder};
+  \node[lab, text width=9mm, right=3mm of vae] (img) {image\\256$^2$};
+  \draw[arr] (in) -- (cfg); \draw[arr] (cfg) -- (dit); \draw[arr] (dit) -- (mix); \draw[arr] (mix) -- (ddpm);
+  \draw[arr] (ddpm) -- (vae); \draw[arr] (vae) -- (img);
+  \draw[arr] (ddpm.south) -- ++(0,-3mm) -| (cfg.south);
+  \begin{scope}[on background layer]
+    \node[draw=grey1, dashed, rounded corners=3pt, fit=(cfg)(ddpm), inner xsep=2mm, inner ysep=4.5mm,
+          yshift=-1mm, label={[lab, anchor=south east]north east:repeated 50 times}] {};
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{2mm}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Level} & \textbf{What we do}\\
+\midrule
+\textbf{Quantization} & PTQ4DiT's W8A8 setting on all 112 projections: INT8 weights (one scale per output channel), INT8 activations (one scale per token, on the fly). PTQ4DiT's CSB + SSC were also implemented; with per-token scales they added no gain (29.0 $\to$ 29.0\,dB).\\
+\textbf{Kernel} & Quantize inside the kernels that produce activations; GELU and residual add inside the GEMMs; CUTLASS INT8 GEMMs; one adaLN GEMM for all 28 blocks (INT8 weights optional).\\
+\textbf{Serving} & \texttt{torch.compile} of the whole step, CUDA Graph capture and replay, CFG batching ($B$ = 1--32).\\
+\bottomrule
+\end{tabularx}
+
+\vspace{1.5mm}
+\raggedright\sn{Baseline: the same DiT-XL/2 in FP16 with \texttt{torch.compile}, CUDA Graphs and FlashAttention.}
+\end{frame}
+
+%% =====================================================================================  4. METHOD 2: BLOCK DIAGRAM
+\begin{frame}{Method: One DiT Block, FP16 vs Our W8A8}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \def\hb{8.5mm}\def\ho{11.5mm}
+  % ---------------------------------------------------------------- attention half
+  \node[anchor=west, font=\scriptsize\bfseries, text=ink, align=left] at (0,-10mm) {Attention\\half};
+  \node[anchor=east, font=\scriptsize\bfseries, text=muted] at (21mm,-4.25mm) {FP16};
+  \node[anchor=east, font=\scriptsize\bfseries, text=accent] at (21mm,-18.25mm) {W8A8};
+  \bx{a0}{fp}{0}{1}{0mm}{\hb}{LayerNorm\\+ modulate}
+  \bx{a1}{fp}{1}{1}{0mm}{\hb}{qkv GEMM\\FP16}
+  \bx{a2}{fp}{2}{1}{0mm}{\hb}{attention\\FP16}
+  \bx{a4}{fp}{4}{1}{0mm}{\hb}{proj GEMM\\FP16}
+  \bx{a5}{fp}{5}{1}{0mm}{\hb}{gate $\cdot$ out\\+ residual}
+  \draw[arr] (a0) -- (a1); \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a4); \draw[arr] (a4) -- (a5);
+  \bx{b0}{fz}{0}{1}{-12.5mm}{\ho}{LayerNorm\\+ modulate\\\textbf{\color{second}+ quantize}}
+  \bx{b1}{i8}{1}{1}{-12.5mm}{\ho}{qkv GEMM\\\textbf{\color{accent}INT8}}
+  \bx{b2}{fp}{2}{1}{-12.5mm}{\ho}{attention\\FP16}
+  \bx{b3}{fz}{3}{1}{-12.5mm}{\ho}{\textbf{\color{second}quantize}\\per token}
+  \bx{b4}{i8}{4}{2}{-12.5mm}{\ho}{proj GEMM \textbf{\color{accent}INT8}\\+ gate $\cdot$ out + residual}
+  \draw[arr8] (b0) -- (b1); \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr8] (b3) -- (b4);
+  \draw[muted, dashed, line width=0.5pt] ($(a4.south west)+(0,-1mm)$) -- ++(0,-1mm) -| ($(a5.south east)+(0,-1mm)$);
+  % ---------------------------------------------------------------- MLP half
+  \node[anchor=west, font=\scriptsize\bfseries, text=ink, align=left] at (0,-38mm) {MLP\\half};
+  \node[anchor=east, font=\scriptsize\bfseries, text=muted] at (21mm,-32.25mm) {FP16};
+  \node[anchor=east, font=\scriptsize\bfseries, text=accent] at (21mm,-46.25mm) {W8A8};
+  \bx{c0}{fp}{0}{1}{-28mm}{\hb}{LayerNorm\\+ modulate}
+  \bx{c1}{fp}{1}{1}{-28mm}{\hb}{fc1 GEMM\\FP16}
+  \bx{c2}{fp}{2}{1}{-28mm}{\hb}{GELU}
+  \bx{c3}{fp}{3}{1}{-28mm}{\hb}{fc2 GEMM\\FP16}
+  \bx{c4}{fp}{4}{1}{-28mm}{\hb}{gate $\cdot$ out\\+ residual}
+  \node[lab, anchor=west] (cn) at ({22mm+5*20.3mm+1mm},-32.25mm) {next\\block};
+  \draw[arr] (c0) -- (c1); \draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3); \draw[arr] (c3) -- (c4); \draw[arr] (c4) -- (cn);
+  \bx{d0}{fz}{0}{1}{-40.5mm}{\ho}{LayerNorm\\+ modulate\\\textbf{\color{second}+ quantize}}
+  \bx{d1}{i8}{1}{2}{-40.5mm}{\ho}{fc1 GEMM \textbf{\color{accent}INT8} + GELU\\\textbf{\color{second}+ quantize}\\(one scale per 128 columns)}
+  \bx{d3}{i8}{3}{2}{-40.5mm}{\ho}{fc2 GEMM \textbf{\color{accent}INT8}\\+ gate $\cdot$ out + residual}
+  \node[lab, anchor=west] (dn) at ({22mm+5*20.3mm+1mm},-46.25mm) {next\\block};
+  \draw[arr8] (d0) -- (d1); \draw[arr8] (d1) -- (d3); \draw[arr] (d3) -- (dn);
+  \draw[muted, dashed, line width=0.5pt] ($(c1.south west)+(0,-1mm)$) -- ++(0,-1mm) -| ($(c2.south east)+(0,-1mm)$);
+  \draw[muted, dashed, line width=0.5pt] ($(c3.south west)+(0,-1mm)$) -- ++(0,-1mm) -| ($(c4.south east)+(0,-1mm)$);
+  % ---------------------------------------------------------------- legend
+  \node[fp, minimum width=5mm, minimum height=3mm, anchor=west] (l1) at (0,-57mm) {};
+  \node[lab, anchor=west, text=body] (t1) at ($(l1.east)+(1mm,0)$) {FP16 op};
+  \node[i8, minimum width=5mm, minimum height=3mm, anchor=west] (l2) at ($(t1.east)+(4mm,0)$) {};
+  \node[lab, anchor=west, text=body] (t2) at ($(l2.east)+(1mm,0)$) {INT8 GEMM};
+  \node[fz, minimum width=5mm, minimum height=3mm, anchor=west] (l3) at ($(t2.east)+(4mm,0)$) {};
+  \node[lab, anchor=west, text=body] (t3) at ($(l3.east)+(1mm,0)$) {writes INT8};
+  \draw[arr8] ($(t3.east)+(4mm,0)$) -- ++(7mm,0) coordinate (l4);
+  \node[lab, anchor=west, text=body] (t4) at ($(l4)+(1mm,0)$) {INT8 data};
+  \draw[muted, dashed, line width=0.5pt] ($(t4.east)+(3mm,0.6mm)$) -- ++(0,-1mm) -- ++(6mm,0) -- ++(0,1mm) coordinate (l5);
+  \node[lab, anchor=west, text=body] at ($(l5)+(1mm,-0.4mm)$) {fused into one kernel};
+\end{tikzpicture}
+
+\vspace{1mm}
+\raggedright\sn{Weights: INT8, one scale per output channel, set offline. Activations: INT8, one scale per token, computed on the fly. Residual stream and attention stay FP16. Shown: v4; v4c uses CUTLASS for fc1 and fc2 with per-token scales.}
+\end{frame}
+
+%% =====================================================================================  5. ANALYSIS: NSYS BOTH GPUs
+\begin{frame}{Analysis: Where the GPU Time Goes (Batch 32)}
+\centering
+\ref{nsysleg}\par\vspace{1mm}
+\pgfplotsset{breakdown/.style={
+  xbar stacked, bar width=5pt, scale only axis, width=38mm, height=22mm,
+  y dir=reverse, ytick={0,1,2,3,4,5}, enlarge y limits=0.12,
+  axis x line*=bottom, axis y line*=left, xmajorgrids, grid style={draw=grey2}, clip=false,
+  xlabel={GPU time per step (ms)}, title style={font=\small\bfseries, text=ink, yshift=-1mm}}}
+\begin{tikzpicture}
+\begin{axis}[breakdown, title={A100}, xmin=0, xmax=112, xtick={0,25,50,75,100},
+  yticklabels={FP16, INT8 unfused, v2, v3, v4, v4c},
+  legend to name=nsysleg, legend columns=4, legend style={draw=none, font=\scriptsize,
+                /tikz/every even column/.append style={column sep=3mm}}, legend cell align=left]
+\addplot[fill=accent, draw=none] coordinates {(70.98,0) (50.89,1) (50.87,2) (59.89,3) (52.72,4) (34.75,5)};
+\addplot[fill=second, draw=none] coordinates {(0,0) (13.29,1) (11.78,2) (4.84,3) (4.91,4) (9.89,5)};
+\addplot[fill=grey1, draw=none] coordinates {(13.35,0) (13.26,1) (0.15,2) (0.12,3) (0.12,4) (0.12,5)};
+\addplot[fill=grey2, draw=none] coordinates {(6.37,0) (6.21,1) (6.11,2) (6.12,3) (6.10,4) (6.24,5)};
+\legend{GEMMs, quantize, LayerNorm / GELU / residual, attention}
+\node[anchor=west, font=\scriptsize] at (axis cs:91.4,0) {90.8};
+\node[anchor=west, font=\scriptsize] at (axis cs:84.3,1) {83.7};
+\node[anchor=west, font=\scriptsize] at (axis cs:69.6,2) {69.0};
+\node[anchor=west, font=\scriptsize] at (axis cs:71.6,3) {71.0};
+\node[anchor=west, font=\scriptsize] at (axis cs:64.5,4) {63.9};
+\node[anchor=west, font=\scriptsize\bfseries, text=accent] at (axis cs:51.7,5) {51.1};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[breakdown, title={L4}, xmin=0, xmax=540, xtick={0,100,200,300,400,500},
+  yticklabels={FP16, INT8 unfused, v2, v3, v4, v4c}]
+\addplot[fill=accent, draw=none] coordinates {(347.56,0) (205.43,1) (205.56,2) (197.02,3) (190.75,4) (158.50,5)};
+\addplot[fill=second, draw=none] coordinates {(0,0) (56.29,1) (57.49,2) (16.44,3) (16.96,4) (43.08,5)};
+\addplot[fill=grey1, draw=none] coordinates {(65.36,0) (66.90,1) (0.46,2) (0.29,3) (0.32,4) (0.31,5)};
+\addplot[fill=grey2, draw=none] coordinates {(23.04,0) (25.10,1) (24.91,2) (20.58,3) (21.07,4) (21.00,5)};
+\node[anchor=west, font=\scriptsize] at (axis cs:439,0) {436};
+\node[anchor=west, font=\scriptsize] at (axis cs:357,1) {354};
+\node[anchor=west, font=\scriptsize] at (axis cs:292,2) {289};
+\node[anchor=west, font=\scriptsize] at (axis cs:238,3) {235};
+\node[anchor=west, font=\scriptsize] at (axis cs:232,4) {229};
+\node[anchor=west, font=\scriptsize\bfseries, text=accent] at (axis cs:226,5) {223};
+\end{axis}
+\end{tikzpicture}
+
+\vspace{1mm}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{tl}
+\item \textbf{Unfused:} separate quantize adds 13.3\,ms (A100), 56.3\,ms (L4).
+\item \textbf{v2:} quantize inside LayerNorm / GELU: their passes vanish.
+\end{tl}
+\end{column}
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{tl}
+\item \textbf{v3, v4:} GELU, residual inside GEMMs: quantize 4.8 / 16.4\,ms.
+\item \textbf{v4c:} CUTLASS GEMMs \bn{2.0\x} (A100), \bn{2.2\x} (L4) vs FP16.
+\end{tl}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================================  6. RESULTS 1: BATCH SIZES + CUDA GRAPHS
+\begin{frame}{Results: Latency Across Batch Sizes}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\hd{Speed-up over compiled FP16, batches 1--32}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.97\linewidth, height=46mm,
+  xmin=-0.25, xmax=4.25, ymin=0.9, ymax=2.3,
+  xtick={0,1,2,3,4}, xticklabels={1,4,8,16,32},
+  ytick={1.0,1.5,2.0}, yticklabel={\pgfmathprintnumber[fixed,precision=1]{\tick}\x},
+  xlabel={images per batch}, ylabel={speed-up},
+  axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={draw=grey2},
+  legend style={at={(0.45,1.03)}, anchor=south, draw=none, fill=white, font=\scriptsize, legend columns=2,
+                /tikz/every even column/.append style={column sep=2mm}},
+  legend cell align=left, clip=false,
+]
+\addplot[accent, line width=1.1pt, mark=*, mark size=1.4pt] coordinates {(0,1.32) (1,1.50) (2,1.69) (3,1.75) (4,1.79)};
+\addplot[accent, line width=1.1pt, dashed, mark=*, mark size=1.4pt] coordinates {(0,1.10) (1,1.25) (2,1.32) (3,1.41) (4,1.42)};
+\addplot[second, line width=1.1pt, mark=*, mark size=1.4pt] coordinates {(0,1.62) (1,1.90) (2,2.04) (3,2.18) (4,2.05)};
+\addplot[second, line width=1.1pt, dashed, mark=*, mark size=1.4pt] coordinates {(0,1.50) (1,1.80) (2,2.06) (3,2.12) (4,1.98)};
+\addplot[muted, line width=0.6pt, forget plot] coordinates {(-0.25,1) (4.25,1)};
+\legend{A100 v4c, A100 v4, L4 v4c, L4 v4}
+\end{axis}
+\end{tikzpicture}
+\sn{Compile + CUDA Graphs on both sides.}
+\end{column}
+\begin{column}{0.47\textwidth}
+\hd{CUDA Graphs ablation, batch 4}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=2.5pt, bar width=6.5pt, width=\linewidth, height=36mm,
+  ymin=0, ymax=2.6, ytick={0,1,2}, enlarge y limits={upper, value=0.08}, yticklabel={\pgfmathprintnumber[fixed,precision=0]{\tick}\x},
+  ylabel={v4c over FP16},
+  symbolic x coords={e, c, g, cg}, xtick=data, xticklabels={eager, compile, graphs, both},
+  enlarge x limits=0.16, axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={draw=grey2},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=1},
+  clip=false,
+]
+\addplot[fill=accent, draw=none] coordinates {(e,0.72) (c,0.46) (g,2.06) (cg,1.50)};
+\addplot[fill=second, draw=none] coordinates {(e,2.19) (c,1.58) (g,2.30) (cg,1.90)};
+\end{axis}
+\end{tikzpicture}\par
+\sn{\textcolor{accent}{$\blacksquare$}\,A100\quad \textcolor{second}{$\blacksquare$}\,L4\quad both = compile + graphs, applied to FP16 and v4c alike.}
+\vspace{0.5mm}
+\footnotesize
+\begin{tl}
+\item \textbf{Without graphs, A100 is launch-bound:} v4c stays near 29\,ms per step. Graphs replay the step in one call.
+\item \textbf{50 steps at batch 32:} 4.65 $\to$ \bn{2.63\,s} (A100); 1.48 $\to$ \bn{2.99} images/s (L4).
+\end{tl}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================================  7. RESULTS 2: FRAMEWORKS
+\begin{frame}{Results: Against TensorRT and torchao}
+\pgfplotsset{fw/.style={
+  scale only axis, width=52mm, height=21mm,
+  xmin=-0.25, xmax=4.25, ymin=0.7, ymax=1.8,
+  xtick={0,1,2,3,4}, xticklabels={1,4,8,16,32},
+  ytick={0.8,1.0,1.2,1.4,1.6}, yticklabel={\pgfmathprintnumber[fixed,precision=1]{\tick}\x},
+  xlabel={images per batch}, axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={draw=grey2},
+  title style={font=\small\bfseries, text=ink, yshift=-1mm}, clip=false}}
+\centering
+\begin{tikzpicture}
+\begin{axis}[fw, title={A100}, ylabel={vs TensorRT FP16},
+  legend to name=fwleg, legend columns=4, legend style={draw=none, font=\scriptsize,
+  /tikz/every even column/.append style={column sep=3mm}}, legend cell align=left]
+\addplot[accent, line width=1.2pt, mark=*, mark size=1.4pt] coordinates {(0,1.422) (1,1.257) (2,1.395) (3,1.446) (4,1.461)};
+\addplot[second, line width=1.0pt, dashed, mark=square*, mark size=1.3pt] coordinates {(0,1.051) (1,1.266) (2,1.338) (3,1.336) (4,1.333)};
+\addplot[grey1, line width=1.0pt, mark=triangle*, mark size=1.6pt] coordinates {(0,0.994) (1,0.796) (2,0.874) (3,0.907) (4,0.904)};
+\addplot[muted, line width=0.8pt, dotted, mark=o, mark size=1.4pt] coordinates {(0,1.079) (1,0.837) (2,0.826) (3,0.827) (4,0.815)};
+\addplot[muted, line width=0.5pt, forget plot] coordinates {(-0.25,1) (4.25,1)};
+\legend{ours v4c (28.9\,dB), TensorRT INT8 (14.4\,dB), torchao (28.0\,dB), our FP16 (51\,dB)}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[fw, title={L4}]
+\addplot[accent, line width=1.2pt, mark=*, mark size=1.4pt] coordinates {(0,1.480) (1,1.600) (2,1.586) (3,1.623) (4,1.708)};
+\addplot[second, line width=1.0pt, dashed, mark=square*, mark size=1.3pt] coordinates {(0,1.353) (1,1.501) (2,1.561) (3,1.419) (4,1.360)};
+\addplot[grey1, line width=1.0pt, mark=triangle*, mark size=1.6pt] coordinates {(0,1.085) (1,1.041) (2,0.931) (3,0.899) (4,0.859)};
+\addplot[muted, line width=0.8pt, dotted, mark=o, mark size=1.4pt] coordinates {(0,0.915) (1,0.842) (2,0.778) (3,0.743) (4,0.833)};
+\addplot[muted, line width=0.5pt, forget plot] coordinates {(-0.25,1) (4.25,1)};
+\end{axis}
+\end{tikzpicture}
+
+\vspace{0.5mm}
+\ref{fwleg}
+
+\vspace{1mm}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{tl}
+\item \textbf{v4c beats TensorRT FP16:} 1.26--1.46\x{} (A100), 1.48--1.71\x{} (L4).
+\item \textbf{TensorRT INT8:} static scales, 14.4\,dB (SmoothQuant 26--27).
+\end{tl}
+\end{column}
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{tl}
+\item \textbf{torchao:} v4c's scales, but unfused: no faster than FP16.
+\item \textbf{vLLM-Omni:} no support for class-conditional DiT-XL/2.
+\end{tl}
+\end{column}
+\end{columns}
+\sn{In brackets: PSNR vs FP32, 16 paired images (A100). All use CUDA Graph replay.}
+\end{frame}
+
+%% =====================================================================================  8. RESULTS 3: QUALITY, SEEDS, MEMORY
+\begin{frame}{Results: Image Quality, Seeds and Memory}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\hd{Same noise, same classes (A100)}
+\begin{tikzpicture}
+  \node[anchor=north west, inner sep=0] (sc) at (9mm,0) {\includegraphics[width=66mm]{figures/showcase_a100_slide.jpg}};
+  \foreach \lbl [count=\i from 0] in {FP32, FP16, v4, v4c}
+    \node[anchor=east, font=\scriptsize\bfseries, text=\ifnum\i>1 accent\else muted\fi]
+      at ($(sc.north west)+(-1mm,{-(\i+0.5)*11.13mm})$) {\lbl};
+\end{tikzpicture}
+\vspace{0.5mm}
+\sn{W8A8 keeps each image's content and layout; small texture changes only.}
+\end{column}
+\begin{column}{0.44\textwidth}
+\hd{FID, 10{,}000 images per seed}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=30mm,
+  xmin=0.7, xmax=3.3, ymin=6.1, ymax=7.0, xtick={1,2,3}, xticklabels={seed 1, seed 2 (L4), seed 3},
+  ytick={6.2,6.4,6.6,6.8}, yticklabel style={/pgf/number format/.cd, fixed, precision=1},
+  axis x line*=bottom, axis y line*=left, ymajorgrids, grid style={draw=grey2}, clip=false,
+  legend style={at={(1.0,1.02)}, anchor=south east, legend columns=3, draw=none, font=\scriptsize,
+                /tikz/every even column/.append style={column sep=1.5mm}},
+]
+\addplot[accent, line width=1.1pt, mark=*, mark size=1.4pt] coordinates {(1,6.75) (2,6.87) (3,6.89)};
+\addplot[muted, line width=1.1pt, mark=*, mark size=1.4pt] coordinates {(1,6.50) (2,6.62) (3,6.71)};
+\addplot[accent, line width=1.1pt, dashed, mark=*, mark size=1.4pt] coordinates {(1,6.25) (2,6.44) (3,6.47)};
+\legend{v4c, FP16, v4}
+\end{axis}
+\end{tikzpicture}\par
+\sn{Same sign on every seed: v4 $-0.22$, v4c $+0.23$ vs FP16.}
+\vspace{1.5mm}
+
+\hd{GPU memory (MiB), A100 = L4}
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+& \textbf{weights} & \textbf{peak b32} & \textbf{vs FP16}\\
+\midrule
+FP16 & 1{,}310 & 1{,}584 & 1.00\x\\
+W8A8 v4 & 873 & 1{,}096 & 0.67\x\\
++ INT8 adaLN & \bn{661} & 884 & \bn{0.50\x}\\
+\bottomrule
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+%% =====================================================================================  9. TAKEAWAYS
+\begin{frame}{Key Takeaways, Limitations and Future Scope}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\hd{Takeaways}
+\footnotesize
+\begin{tl}
+\item \textbf{Fusion brings the speed:} 1.09\x{} $\to$ 1.32\x{} $\to$ \bn{1.79\x} (A100), \bn{2.05\x} (L4).
+\item \textbf{Quality kept:} W8A8 FID 6.39 vs 6.61 for FP16, over 3 seeds.
+\item \textbf{Beats TensorRT FP16:} 1.26--1.46\x{} (A100), 1.48--1.71\x{} (L4).
+\item \textbf{INT8 adaLN:} memory 0.50\x{} of FP16.
+\end{tl}
+\end{column}
+\begin{column}{0.44\textwidth}
+\hd{Limitations}
+\footnotesize
+\begin{tl}
+\item Needs CUDA Graphs: Python kernel launches cost about 28\,ms per step.
+\item One model and size: DiT-XL/2, 256$^2$, ImageNet.
+\item v4c trades a little quality (+0.23 FID) for its extra speed over v4.
+\end{tl}
+\end{column}
+\end{columns}
+
+\vspace{3mm}
+{\color{rule}\rule{\textwidth}{0.5pt}}
+\vspace{1mm}
+
+\hd{Future scope}
+\footnotesize
+\begin{tl}
+\item \textbf{Look into INT4:} W4A8 already brings weights to 0.35\x{} of FP16; next is faster INT4 kernels and better INT4 accuracy.
+\end{tl}
+\end{frame}
+
+\end{document}

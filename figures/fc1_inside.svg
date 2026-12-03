@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="722" viewBox="0 0 1200 722" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F5FBF"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9CA3AF"/></marker></defs>
+<rect width="1200" height="722" fill="white"/>
+<text x="30" y="42" font-size="21" fill="#6B7280" text-anchor="start" font-weight="bold" >FP16 baseline</text>
+<rect x="30" y="60" width="160" height="76" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="110.0" y="93.63000000000001" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >x  FP16</text>
+<text x="110.0" y="116.05000000000001" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >M × 1152</text>
+<rect x="430" y="60" width="210" height="76" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="535.0" y="93.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc1 GEMM</text>
+<text x="535.0" y="117.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >FP16 × FP16 + bias</text>
+<rect x="700" y="60" width="160" height="76" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="780.0" y="93.63000000000001" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >h  FP16</text>
+<text x="780.0" y="116.05000000000001" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >M × 4608</text>
+<rect x="920" y="60" width="120" height="76" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="980.0" y="93.4" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >GELU</text>
+<text x="980.0" y="117.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >own pass</text>
+<path d="M193,98.0 L427,98.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M643,98.0 L697,98.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M863,98.0 L917,98.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M1043,98.0 L1090,98.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<text x="1098" y="105.0" font-size="19" fill="#6B7280" text-anchor="start" font-weight="normal" >fc2</text>
+<text x="30" y="188" font-size="21" fill="#6B7280" text-anchor="start" font-weight="bold" >PTQ4DiT: simulated W8A8</text>
+<rect x="30" y="206" width="160" height="76" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="110.0" y="239.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >x  float</text>
+<text x="110.0" y="262.05" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >M × 1152</text>
+<rect x="230" y="206" width="160" height="76" rx="7" fill="white" stroke="#C2571A" stroke-width="2.2"/>
+<text x="310.0" y="239.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >quantize</text>
+<text x="310.0" y="262.05" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >→ dequantize</text>
+<rect x="430" y="206" width="210" height="76" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="535.0" y="239.39999999999998" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >fc1 GEMM</text>
+<text x="535.0" y="263.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >float × float + bias</text>
+<rect x="700" y="206" width="160" height="76" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="780.0" y="239.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >h  float</text>
+<text x="780.0" y="262.05" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >M × 4608</text>
+<rect x="920" y="206" width="120" height="76" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="980.0" y="239.39999999999998" font-size="20" fill="#1F2937" text-anchor="middle" font-weight="normal" >GELU</text>
+<text x="980.0" y="263.0" font-size="20" fill="#6B7280" text-anchor="middle" font-weight="normal" >own pass</text>
+<path d="M193,244.0 L227,244.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M393,244.0 L427,244.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M643,244.0 L697,244.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M863,244.0 L917,244.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M1043,244.0 L1090,244.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<text x="1098" y="251.0" font-size="19" fill="#6B7280" text-anchor="start" font-weight="normal" >fc2</text>
+<text x="430" y="308" font-size="18" fill="#6B7280" text-anchor="start" font-weight="normal" font-style="italic">rounded to INT8 levels, but stored and multiplied as floats: no speed-up</text>
+<text x="30" y="360" font-size="21" fill="#1F5FBF" text-anchor="start" font-weight="bold" >Ours (v4): one fused kernel</text>
+<rect x="250" y="382" width="688" height="150" rx="10" fill="white" stroke="#1F5FBF" stroke-width="2.2" stroke-dasharray="9 6"/>
+<text x="264" y="408" font-size="17" fill="#1F5FBF" text-anchor="start" font-weight="normal" font-style="italic">one Triton kernel: the FP32 tile stays in registers</text>
+<rect x="272" y="428" width="140" height="84" rx="7" fill="white" stroke="#1F5FBF" stroke-width="2.4"/>
+<text x="342.0" y="454.41999999999996" font-size="19" fill="#1F5FBF" text-anchor="middle" font-weight="bold" >INT8 × INT8</text>
+<text x="342.0" y="476.84" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >→ INT32</text>
+<text x="342.0" y="499.25999999999993" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >tensor cores</text>
+<rect x="440" y="428" width="140" height="84" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="510.0" y="454.41999999999996" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >× s<tspan baseline-shift="sub" font-size="14">x</tspan> · s<tspan baseline-shift="sub" font-size="14">w</tspan></text>
+<text x="510.0" y="476.84" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >+ bias</text>
+<text x="510.0" y="499.25999999999993" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >→ FP32</text>
+<path d="M415,470.0 L437,470.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="608" y="428" width="140" height="84" rx="7" fill="white" stroke="#9CA3AF" stroke-width="2"/>
+<text x="678.0" y="465.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >GELU</text>
+<text x="678.0" y="488.05" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >tanh form</text>
+<path d="M583,470.0 L605,470.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="776" y="428" width="140" height="84" rx="7" fill="white" stroke="#C2571A" stroke-width="2.4"/>
+<text x="846.0" y="454.41999999999996" font-size="19" fill="#C2571A" text-anchor="middle" font-weight="bold" >quantize</text>
+<text x="846.0" y="476.84" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >1 scale per</text>
+<text x="846.0" y="499.25999999999993" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >128 columns</text>
+<path d="M751,470.0 L773,470.0" fill="none" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="30" y="384" width="190" height="66" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="125.0" y="412.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >x  <tspan fill="#1F5FBF" font-weight="bold">INT8</tspan></text>
+<text x="125.0" y="435.05" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >+ 1 scale / token</text>
+<rect x="30" y="466" width="190" height="66" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="125.0" y="494.63" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >W  <tspan fill="#1F5FBF" font-weight="bold">INT8</tspan></text>
+<text x="125.0" y="517.05" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >+ 1 scale / channel</text>
+<path d="M223,417 L269,452" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<path d="M223,499 L269,488" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<rect x="978" y="412" width="192" height="92" rx="7" fill="white" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1074.0" y="442.41999999999996" font-size="19" fill="#1F2937" text-anchor="middle" font-weight="normal" >h  <tspan fill="#1F5FBF" font-weight="bold">INT8</tspan></text>
+<text x="1074.0" y="464.84" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >M × 4608</text>
+<text x="1074.0" y="487.25999999999993" font-size="19" fill="#6B7280" text-anchor="middle" font-weight="normal" >+ M × 36 scales</text>
+<path d="M926,470.0 L975,470.0" fill="none" stroke="#1F5FBF" stroke-width="3.2" marker-end="url(#ab)"/>
+<text x="1074" y="548" font-size="17" fill="#6B7280" text-anchor="middle" font-weight="normal" >fc2 applies one scale</text>
+<text x="1074" y="568" font-size="17" fill="#6B7280" text-anchor="middle" font-weight="normal" >per 128-column group</text>
+<line x1="30" y1="598" x2="1170" y2="598" stroke="#D1D5DB" stroke-width="1.5"/>
+<text x="30" y="626" font-size="19" fill="#111827" text-anchor="start" font-weight="bold" >Written to GPU memory per token by fc1:</text>
+<text x="30" y="658" font-size="19" fill="#1F2937" text-anchor="start" font-weight="normal" >FP16 baseline  9,216 B for h, then GELU reads it and writes 9,216 B again</text>
+<text x="30" y="688" font-size="19" fill="#1F2937" text-anchor="start" font-weight="normal" >Ours  <tspan fill="#1F5FBF" font-weight="bold">4,608 B</tspan> INT8 + 144 B of FP32 scales, already in the format fc2 reads</text>
+</svg>
