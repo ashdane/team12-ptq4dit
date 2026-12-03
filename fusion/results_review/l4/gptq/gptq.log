@@ -1,0 +1,259 @@
+  calibration batch 1/2
+  calibration batch 2/2
+  blocks.0.mlp.fc1: GPTQ 6.647e-05  RTN 9.362e-04
+  blocks.0.mlp.fc2: GPTQ 1.344e-03  RTN 1.071e-02
+  blocks.0.attn.qkv: GPTQ 4.097e-04  RTN 6.107e-03
+  blocks.0.attn.proj: GPTQ 8.687e-05  RTN 1.362e-03
+  blocks.1.mlp.fc1: GPTQ 3.741e-04  RTN 2.419e-03
+  blocks.1.mlp.fc2: GPTQ 2.343e-05  RTN 7.359e-04
+  blocks.1.attn.qkv: GPTQ 6.970e-04  RTN 7.542e-03
+  blocks.1.attn.proj: GPTQ 1.720e-04  RTN 2.781e-03
+  blocks.2.mlp.fc1: GPTQ 4.826e-04  RTN 3.195e-03
+  blocks.2.mlp.fc2: GPTQ 6.060e-06  RTN 3.828e-04
+  blocks.2.attn.qkv: GPTQ 1.399e-02  RTN 4.018e-02
+  blocks.2.attn.proj: GPTQ 5.039e-04  RTN 3.583e-03
+  blocks.3.mlp.fc1: GPTQ 1.187e-03  RTN 5.695e-03
+  blocks.3.mlp.fc2: GPTQ 7.801e-05  RTN 1.447e-03
+  blocks.3.attn.qkv: GPTQ 9.237e-04  RTN 6.241e-03
+  blocks.3.attn.proj: GPTQ 1.933e-04  RTN 4.025e-03
+  blocks.4.mlp.fc1: GPTQ 1.242e-03  RTN 5.151e-03
+  blocks.4.mlp.fc2: GPTQ 3.079e-03  RTN 1.020e-02
+  blocks.4.attn.qkv: GPTQ 7.772e-04  RTN 5.790e-03
+  blocks.4.attn.proj: GPTQ 1.823e-03  RTN 1.006e-02
+  blocks.5.mlp.fc1: GPTQ 6.043e-04  RTN 3.220e-03
+  blocks.5.mlp.fc2: GPTQ 4.566e-03  RTN 1.446e-02
+  blocks.5.attn.qkv: GPTQ 2.407e-03  RTN 1.222e-02
+  blocks.5.attn.proj: GPTQ 1.162e-03  RTN 9.991e-03
+  blocks.6.mlp.fc1: GPTQ 9.801e-04  RTN 3.867e-03
+  blocks.6.mlp.fc2: GPTQ 6.031e-03  RTN 1.323e-02
+  blocks.6.attn.qkv: GPTQ 1.409e-03  RTN 5.777e-03
+  blocks.6.attn.proj: GPTQ 3.623e-03  RTN 1.037e-02
+  blocks.7.mlp.fc1: GPTQ 1.668e-03  RTN 4.398e-03
+  blocks.7.mlp.fc2: GPTQ 7.241e-03  RTN 1.554e-02
+  blocks.7.attn.qkv: GPTQ 4.457e-03  RTN 9.850e-03
+  blocks.7.attn.proj: GPTQ 3.790e-03  RTN 1.166e-02
+  blocks.8.mlp.fc1: GPTQ 1.837e-03  RTN 4.942e-03
+  blocks.8.mlp.fc2: GPTQ 7.722e-03  RTN 1.889e-02
+  blocks.8.attn.qkv: GPTQ 4.828e-03  RTN 1.042e-02
+  blocks.8.attn.proj: GPTQ 4.949e-03  RTN 1.399e-02
+  blocks.9.mlp.fc1: GPTQ 1.747e-03  RTN 5.091e-03
+  blocks.9.mlp.fc2: GPTQ 6.815e-03  RTN 1.770e-02
+  blocks.9.attn.qkv: GPTQ 4.358e-03  RTN 9.212e-03
+  blocks.9.attn.proj: GPTQ 5.117e-03  RTN 1.278e-02
+  blocks.10.mlp.fc1: GPTQ 1.845e-03  RTN 5.266e-03
+  blocks.10.mlp.fc2: GPTQ 7.546e-03  RTN 2.220e-02
+  blocks.10.attn.qkv: GPTQ 6.069e-03  RTN 1.173e-02
+  blocks.10.attn.proj: GPTQ 3.019e-03  RTN 1.265e-02
+  blocks.11.mlp.fc1: GPTQ 1.883e-03  RTN 5.346e-03
+  blocks.11.mlp.fc2: GPTQ 6.927e-03  RTN 2.093e-02
+  blocks.11.attn.qkv: GPTQ 5.531e-03  RTN 1.116e-02
+  blocks.11.attn.proj: GPTQ 3.211e-03  RTN 1.306e-02
+  blocks.12.mlp.fc1: GPTQ 2.128e-03  RTN 6.022e-03
+  blocks.12.mlp.fc2: GPTQ 6.560e-03  RTN 2.052e-02
+  blocks.12.attn.qkv: GPTQ 5.478e-03  RTN 1.142e-02
+  blocks.12.attn.proj: GPTQ 2.838e-03  RTN 1.185e-02
+  blocks.13.mlp.fc1: GPTQ 2.211e-03  RTN 5.940e-03
+  blocks.13.mlp.fc2: GPTQ 5.699e-03  RTN 1.655e-02
+  blocks.13.attn.qkv: GPTQ 6.252e-03  RTN 1.342e-02
+  blocks.13.attn.proj: GPTQ 4.741e-03  RTN 1.538e-02
+  blocks.14.mlp.fc1: GPTQ 1.627e-03  RTN 4.629e-03
+  blocks.14.mlp.fc2: GPTQ 3.743e-03  RTN 1.350e-02
+  blocks.14.attn.qkv: GPTQ 6.081e-03  RTN 1.218e-02
+  blocks.14.attn.proj: GPTQ 3.279e-03  RTN 1.249e-02
+  blocks.15.mlp.fc1: GPTQ 2.246e-03  RTN 6.232e-03
+  blocks.15.mlp.fc2: GPTQ 3.336e-03  RTN 1.320e-02
+  blocks.15.attn.qkv: GPTQ 5.914e-03  RTN 1.194e-02
+  blocks.15.attn.proj: GPTQ 1.884e-03  RTN 8.429e-03
+  blocks.16.mlp.fc1: GPTQ 2.290e-03  RTN 7.084e-03
+  blocks.16.mlp.fc2: GPTQ 3.533e-03  RTN 1.274e-02
+  blocks.16.attn.qkv: GPTQ 5.654e-03  RTN 1.242e-02
+  blocks.16.attn.proj: GPTQ 4.832e-03  RTN 1.388e-02
+  blocks.17.mlp.fc1: GPTQ 2.167e-03  RTN 6.646e-03
+  blocks.17.mlp.fc2: GPTQ 1.945e-03  RTN 7.016e-03
+  blocks.17.attn.qkv: GPTQ 6.043e-03  RTN 1.224e-02
+  blocks.17.attn.proj: GPTQ 4.413e-03  RTN 1.168e-02
+  blocks.18.mlp.fc1: GPTQ 1.969e-03  RTN 7.174e-03
+  blocks.18.mlp.fc2: GPTQ 2.699e-03  RTN 1.269e-02
+  blocks.18.attn.qkv: GPTQ 6.410e-03  RTN 1.248e-02
+  blocks.18.attn.proj: GPTQ 8.745e-04  RTN 3.508e-03
+  blocks.19.mlp.fc1: GPTQ 1.451e-03  RTN 6.938e-03
+  blocks.19.mlp.fc2: GPTQ 2.122e-03  RTN 1.028e-02
+  blocks.19.attn.qkv: GPTQ 5.633e-03  RTN 1.342e-02
+  blocks.19.attn.proj: GPTQ 5.061e-03  RTN 1.369e-02
+  blocks.20.mlp.fc1: GPTQ 1.472e-03  RTN 6.269e-03
+  blocks.20.mlp.fc2: GPTQ 1.336e-03  RTN 5.802e-03
+  blocks.20.attn.qkv: GPTQ 5.864e-03  RTN 1.264e-02
+  blocks.20.attn.proj: GPTQ 2.607e-03  RTN 7.968e-03
+  blocks.21.mlp.fc1: GPTQ 1.124e-03  RTN 6.079e-03
+  blocks.21.mlp.fc2: GPTQ 8.042e-04  RTN 3.296e-03
+  blocks.21.attn.qkv: GPTQ 5.889e-03  RTN 1.241e-02
+  blocks.21.attn.proj: GPTQ 1.400e-03  RTN 5.578e-03
+  blocks.22.mlp.fc1: GPTQ 1.273e-03  RTN 7.639e-03
+  blocks.22.mlp.fc2: GPTQ 2.014e-03  RTN 9.209e-03
+  blocks.22.attn.qkv: GPTQ 5.249e-03  RTN 1.165e-02
+  blocks.22.attn.proj: GPTQ 3.511e-04  RTN 2.438e-03
+  blocks.23.mlp.fc1: GPTQ 8.978e-04  RTN 7.579e-03
+  blocks.23.mlp.fc2: GPTQ 2.270e-03  RTN 1.114e-02
+  blocks.23.attn.qkv: GPTQ 6.507e-03  RTN 1.566e-02
+  blocks.23.attn.proj: GPTQ 5.083e-03  RTN 1.128e-02
+  blocks.24.mlp.fc1: GPTQ 1.134e-03  RTN 8.217e-03
+  blocks.24.mlp.fc2: GPTQ 2.941e-03  RTN 1.229e-02
+  blocks.24.attn.qkv: GPTQ 6.048e-03  RTN 1.410e-02
+  blocks.24.attn.proj: GPTQ 3.873e-03  RTN 1.027e-02
+  blocks.25.mlp.fc1: GPTQ 8.855e-04  RTN 6.844e-03
+  blocks.25.mlp.fc2: GPTQ 1.974e-03  RTN 8.645e-03
+  blocks.25.attn.qkv: GPTQ 4.973e-03  RTN 1.179e-02
+  blocks.25.attn.proj: GPTQ 7.179e-04  RTN 4.459e-03
+  blocks.26.mlp.fc1: GPTQ 8.094e-04  RTN 5.396e-03
+  blocks.26.mlp.fc2: GPTQ 1.468e-05  RTN 5.479e-04
+  blocks.26.attn.qkv: GPTQ 4.847e-03  RTN 1.283e-02
+  blocks.26.attn.proj: GPTQ 2.107e-03  RTN 6.738e-03
+  blocks.27.mlp.fc1: GPTQ 1.055e-04  RTN 2.706e-03
+  blocks.27.mlp.fc2: GPTQ 4.202e-07  RTN 1.338e-03
+  blocks.27.attn.qkv: GPTQ 1.128e-03  RTN 5.819e-03
+  blocks.27.attn.proj: GPTQ 5.779e-05  RTN 4.964e-04
+{
+ "group": 128,
+ "int_scales": false,
+ "images": 32,
+ "batch": 16,
+ "every": 5,
+ "seed": 1000,
+ "percdamp": 0.01,
+ "method": "GPTQ static groups, no act-order",
+ "calibration_s": 65.37138125999991,
+ "total_s": 109.5717684199999,
+ "output": "/content/review/gptq/w4_g128.pt",
+ "output_sha256": "5169a0456e1fca820d7d745e91eb7fb4da2e37c16aa63c71068253c181ccf341",
+ "mean_gptq_rel_output_error": 0.0029970215880426665,
+ "mean_rtn_rel_output_error": 0.009242702539268066
+}
+Loaded Hessians from /content/review/gptq/hessians.pt
+  blocks.0.mlp.fc1: GPTQ 6.730e-05  RTN 9.410e-04
+  blocks.0.mlp.fc2: GPTQ 1.352e-03  RTN 1.077e-02
+  blocks.0.attn.qkv: GPTQ 4.145e-04  RTN 6.134e-03
+  blocks.0.attn.proj: GPTQ 8.715e-05  RTN 1.365e-03
+  blocks.1.mlp.fc1: GPTQ 3.941e-04  RTN 2.504e-03
+  blocks.1.mlp.fc2: GPTQ 2.445e-05  RTN 7.498e-04
+  blocks.1.attn.qkv: GPTQ 7.110e-04  RTN 7.689e-03
+  blocks.1.attn.proj: GPTQ 1.729e-04  RTN 2.783e-03
+  blocks.2.mlp.fc1: GPTQ 5.194e-04  RTN 3.315e-03
+  blocks.2.mlp.fc2: GPTQ 6.111e-06  RTN 3.861e-04
+  blocks.2.attn.qkv: GPTQ 1.194e-02  RTN 4.092e-02
+  blocks.2.attn.proj: GPTQ 5.023e-04  RTN 3.571e-03
+  blocks.3.mlp.fc1: GPTQ 1.208e-03  RTN 5.836e-03
+  blocks.3.mlp.fc2: GPTQ 8.089e-05  RTN 1.457e-03
+  blocks.3.attn.qkv: GPTQ 9.379e-04  RTN 6.346e-03
+  blocks.3.attn.proj: GPTQ 1.939e-04  RTN 4.090e-03
+  blocks.4.mlp.fc1: GPTQ 1.242e-03  RTN 5.163e-03
+  blocks.4.mlp.fc2: GPTQ 3.104e-03  RTN 1.028e-02
+  blocks.4.attn.qkv: GPTQ 7.906e-04  RTN 5.841e-03
+  blocks.4.attn.proj: GPTQ 1.824e-03  RTN 1.009e-02
+  blocks.5.mlp.fc1: GPTQ 6.062e-04  RTN 3.199e-03
+  blocks.5.mlp.fc2: GPTQ 4.589e-03  RTN 1.461e-02
+  blocks.5.attn.qkv: GPTQ 2.425e-03  RTN 1.233e-02
+  blocks.5.attn.proj: GPTQ 1.162e-03  RTN 9.992e-03
+  blocks.6.mlp.fc1: GPTQ 9.804e-04  RTN 3.848e-03
+  blocks.6.mlp.fc2: GPTQ 6.062e-03  RTN 1.341e-02
+  blocks.6.attn.qkv: GPTQ 1.421e-03  RTN 5.869e-03
+  blocks.6.attn.proj: GPTQ 3.624e-03  RTN 1.041e-02
+  blocks.7.mlp.fc1: GPTQ 1.670e-03  RTN 4.392e-03
+  blocks.7.mlp.fc2: GPTQ 7.273e-03  RTN 1.555e-02
+  blocks.7.attn.qkv: GPTQ 4.456e-03  RTN 9.887e-03
+  blocks.7.attn.proj: GPTQ 3.793e-03  RTN 1.176e-02
+  blocks.8.mlp.fc1: GPTQ 1.840e-03  RTN 4.965e-03
+  blocks.8.mlp.fc2: GPTQ 7.768e-03  RTN 1.900e-02
+  blocks.8.attn.qkv: GPTQ 4.848e-03  RTN 1.053e-02
+  blocks.8.attn.proj: GPTQ 4.945e-03  RTN 1.412e-02
+  blocks.9.mlp.fc1: GPTQ 1.748e-03  RTN 5.118e-03
+  blocks.9.mlp.fc2: GPTQ 6.832e-03  RTN 1.772e-02
+  blocks.9.attn.qkv: GPTQ 4.380e-03  RTN 9.294e-03
+  blocks.9.attn.proj: GPTQ 5.137e-03  RTN 1.284e-02
+  blocks.10.mlp.fc1: GPTQ 1.846e-03  RTN 5.302e-03
+  blocks.10.mlp.fc2: GPTQ 7.572e-03  RTN 2.263e-02
+  blocks.10.attn.qkv: GPTQ 6.063e-03  RTN 1.177e-02
+  blocks.10.attn.proj: GPTQ 3.022e-03  RTN 1.269e-02
+  blocks.11.mlp.fc1: GPTQ 1.888e-03  RTN 5.371e-03
+  blocks.11.mlp.fc2: GPTQ 6.961e-03  RTN 2.133e-02
+  blocks.11.attn.qkv: GPTQ 5.540e-03  RTN 1.121e-02
+  blocks.11.attn.proj: GPTQ 3.209e-03  RTN 1.309e-02
+  blocks.12.mlp.fc1: GPTQ 2.133e-03  RTN 6.048e-03
+  blocks.12.mlp.fc2: GPTQ 6.599e-03  RTN 2.072e-02
+  blocks.12.attn.qkv: GPTQ 5.490e-03  RTN 1.148e-02
+  blocks.12.attn.proj: GPTQ 2.831e-03  RTN 1.191e-02
+  blocks.13.mlp.fc1: GPTQ 2.214e-03  RTN 5.970e-03
+  blocks.13.mlp.fc2: GPTQ 5.725e-03  RTN 1.682e-02
+  blocks.13.attn.qkv: GPTQ 6.274e-03  RTN 1.353e-02
+  blocks.13.attn.proj: GPTQ 4.758e-03  RTN 1.537e-02
+  blocks.14.mlp.fc1: GPTQ 1.629e-03  RTN 4.631e-03
+  blocks.14.mlp.fc2: GPTQ 3.754e-03  RTN 1.371e-02
+  blocks.14.attn.qkv: GPTQ 6.103e-03  RTN 1.216e-02
+  blocks.14.attn.proj: GPTQ 3.274e-03  RTN 1.252e-02
+  blocks.15.mlp.fc1: GPTQ 2.247e-03  RTN 6.287e-03
+  blocks.15.mlp.fc2: GPTQ 3.359e-03  RTN 1.313e-02
+  blocks.15.attn.qkv: GPTQ 5.934e-03  RTN 1.200e-02
+  blocks.15.attn.proj: GPTQ 1.883e-03  RTN 8.480e-03
+  blocks.16.mlp.fc1: GPTQ 2.290e-03  RTN 7.046e-03
+  blocks.16.mlp.fc2: GPTQ 3.541e-03  RTN 1.289e-02
+  blocks.16.attn.qkv: GPTQ 5.681e-03  RTN 1.251e-02
+  blocks.16.attn.proj: GPTQ 4.840e-03  RTN 1.390e-02
+  blocks.17.mlp.fc1: GPTQ 2.169e-03  RTN 6.659e-03
+  blocks.17.mlp.fc2: GPTQ 1.951e-03  RTN 6.855e-03
+  blocks.17.attn.qkv: GPTQ 6.045e-03  RTN 1.229e-02
+  blocks.17.attn.proj: GPTQ 4.419e-03  RTN 1.189e-02
+  blocks.18.mlp.fc1: GPTQ 1.972e-03  RTN 7.253e-03
+  blocks.18.mlp.fc2: GPTQ 2.717e-03  RTN 1.284e-02
+  blocks.18.attn.qkv: GPTQ 6.422e-03  RTN 1.251e-02
+  blocks.18.attn.proj: GPTQ 8.744e-04  RTN 3.484e-03
+  blocks.19.mlp.fc1: GPTQ 1.453e-03  RTN 7.006e-03
+  blocks.19.mlp.fc2: GPTQ 2.128e-03  RTN 1.051e-02
+  blocks.19.attn.qkv: GPTQ 5.648e-03  RTN 1.345e-02
+  blocks.19.attn.proj: GPTQ 5.068e-03  RTN 1.380e-02
+  blocks.20.mlp.fc1: GPTQ 1.475e-03  RTN 6.382e-03
+  blocks.20.mlp.fc2: GPTQ 1.341e-03  RTN 5.747e-03
+  blocks.20.attn.qkv: GPTQ 5.876e-03  RTN 1.269e-02
+  blocks.20.attn.proj: GPTQ 2.615e-03  RTN 8.049e-03
+  blocks.21.mlp.fc1: GPTQ 1.126e-03  RTN 6.170e-03
+  blocks.21.mlp.fc2: GPTQ 8.076e-04  RTN 3.352e-03
+  blocks.21.attn.qkv: GPTQ 5.889e-03  RTN 1.249e-02
+  blocks.21.attn.proj: GPTQ 1.398e-03  RTN 5.679e-03
+  blocks.22.mlp.fc1: GPTQ 1.275e-03  RTN 7.581e-03
+  blocks.22.mlp.fc2: GPTQ 2.025e-03  RTN 9.343e-03
+  blocks.22.attn.qkv: GPTQ 5.259e-03  RTN 1.171e-02
+  blocks.22.attn.proj: GPTQ 3.504e-04  RTN 2.428e-03
+  blocks.23.mlp.fc1: GPTQ 9.001e-04  RTN 7.565e-03
+  blocks.23.mlp.fc2: GPTQ 2.277e-03  RTN 1.110e-02
+  blocks.23.attn.qkv: GPTQ 6.528e-03  RTN 1.572e-02
+  blocks.23.attn.proj: GPTQ 5.097e-03  RTN 1.132e-02
+  blocks.24.mlp.fc1: GPTQ 1.136e-03  RTN 8.193e-03
+  blocks.24.mlp.fc2: GPTQ 2.952e-03  RTN 1.222e-02
+  blocks.24.attn.qkv: GPTQ 6.064e-03  RTN 1.417e-02
+  blocks.24.attn.proj: GPTQ 3.872e-03  RTN 1.023e-02
+  blocks.25.mlp.fc1: GPTQ 8.868e-04  RTN 6.867e-03
+  blocks.25.mlp.fc2: GPTQ 1.981e-03  RTN 8.663e-03
+  blocks.25.attn.qkv: GPTQ 4.999e-03  RTN 1.185e-02
+  blocks.25.attn.proj: GPTQ 7.195e-04  RTN 4.438e-03
+  blocks.26.mlp.fc1: GPTQ 8.100e-04  RTN 5.384e-03
+  blocks.26.mlp.fc2: GPTQ 1.474e-05  RTN 5.419e-04
+  blocks.26.attn.qkv: GPTQ 4.853e-03  RTN 1.288e-02
+  blocks.26.attn.proj: GPTQ 2.118e-03  RTN 6.797e-03
+  blocks.27.mlp.fc1: GPTQ 1.058e-04  RTN 2.824e-03
+  blocks.27.mlp.fc2: GPTQ 3.362e-07  RTN 7.603e-04
+  blocks.27.attn.qkv: GPTQ 1.137e-03  RTN 5.950e-03
+  blocks.27.attn.proj: GPTQ 5.831e-05  RTN 5.123e-04
+{
+ "group": 128,
+ "int_scales": true,
+ "images": 32,
+ "batch": 16,
+ "every": 5,
+ "seed": 1000,
+ "percdamp": 0.01,
+ "method": "GPTQ static groups, no act-order",
+ "calibration_s": 2.4835180790000777,
+ "total_s": 46.528726003999964,
+ "output": "/content/review/gptq/w4i_g128.pt",
+ "output_sha256": "f663f5ef17fbe09706abba967f74ef516335dbf53c4a7d2684ca34ea299dde81",
+ "mean_gptq_rel_output_error": 0.002987524967831945,
+ "mean_rtn_rel_output_error": 0.009301291298210604
+}

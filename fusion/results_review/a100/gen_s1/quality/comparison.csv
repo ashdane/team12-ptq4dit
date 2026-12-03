@@ -1,0 +1,2 @@
+mode,method,scaffold,FID,sFID,IS,Precision,Recall,FID_method,sFID_method,samples_sha256,model_storage_bytes,sampling_seconds,images_per_second,peak_allocated_bytes,FID_delta_vs_w4_gptq,sFID_delta_vs_w4_gptq,IS_delta_vs_w4_gptq,Precision_delta_vs_w4_gptq
+w4_gptq,group-wise W4 (GPTQ) + INT8 activations; fused W4A8 block (w4a8.py),sdpa_graph_pure16_compile_w4,10.365217651876947,24.303493859692367,189.1302490234375,0.7045,0.6895,adm,adm,821446bb05016fdf8ee8ebd2869c4f9d6f35c8cfb9c83b386083084959a8cac6,688947264,1707.4082445429995,5.856830100218108,7511189504,0.0,0.0,0.0,0.0

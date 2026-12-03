@@ -1,0 +1,4 @@
+/content/fw-env/lib/python3.13/site-packages/torchao/quantization/quant_api.py:1558: SyntaxWarning: invalid escape sequence '\.'
+  * regex for parameter names, must start with `re:`, e.g. `re:language\.layers\..+\.q_proj.weight`.
+W1130 14:45:25.508000 43264 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+torch 2.14.1+cu130 tensorrt 11.5.0.63 onnx 1.23.2 torchao 0.18.0

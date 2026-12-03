@@ -1,0 +1,30 @@
+test_all_shapes_both_epilogues (__main__.CutlassGemmTests.test_all_shapes_both_epilogues) ...   cutlass plain M=2048 N=3456 K=1152: (128, 128, 64, 64, 64, 3) 52.9 us (308 TOPS)
+  cutlass res M=2048 N=3456 K=1152: (128, 128, 64, 64, 64, 3) 56.8 us (287 TOPS)
+M=2048 qkv: plain rel L2 2.07e-04, residual rel L2 2.08e-04
+  cutlass plain M=2048 N=1152 K=1152: (128, 128, 64, 64, 64, 3) 23.6 us (231 TOPS)
+  cutlass res M=2048 N=1152 K=1152: (128, 128, 64, 64, 64, 3) 23.1 us (235 TOPS)
+M=2048 proj: plain rel L2 2.08e-04, residual rel L2 2.07e-04
+  cutlass plain M=2048 N=4608 K=1152: (128, 128, 64, 64, 64, 3) 59.2 us (367 TOPS)
+  cutlass res M=2048 N=4608 K=1152: (128, 128, 64, 64, 64, 5) 73.9 us (294 TOPS)
+M=2048 fc1: plain rel L2 2.07e-04, residual rel L2 2.07e-04
+  cutlass plain M=2048 N=1152 K=4608: (128, 128, 64, 64, 64, 5) 62.9 us (346 TOPS)
+  cutlass res M=2048 N=1152 K=4608: (128, 128, 64, 64, 64, 5) 66.7 us (326 TOPS)
+M=2048 fc2: plain rel L2 2.07e-04, residual rel L2 2.07e-04
+  cutlass plain M=16384 N=3456 K=1152: (128, 128, 64, 64, 64, 5) 309.0 us (422 TOPS)
+  cutlass res M=16384 N=3456 K=1152: (128, 128, 64, 64, 64, 5) 339.9 us (384 TOPS)
+M=16384 qkv: plain rel L2 2.07e-04, residual rel L2 2.07e-04
+  cutlass plain M=16384 N=1152 K=1152: (128, 128, 64, 64, 64, 3) 108.9 us (400 TOPS)
+  cutlass res M=16384 N=1152 K=1152: (128, 128, 64, 64, 64, 5) 126.8 us (343 TOPS)
+M=16384 proj: plain rel L2 2.07e-04, residual rel L2 2.08e-04
+  cutlass plain M=16384 N=4608 K=1152: (128, 128, 64, 64, 64, 5) 415.0 us (419 TOPS)
+  cutlass res M=16384 N=4608 K=1152: (128, 128, 64, 64, 64, 5) 460.2 us (378 TOPS)
+M=16384 fc1: plain rel L2 2.07e-04, residual rel L2 2.07e-04
+  cutlass plain M=16384 N=1152 K=4608: (128, 128, 64, 64, 64, 5) 345.5 us (503 TOPS)
+  cutlass res M=16384 N=1152 K=4608: (128, 128, 64, 64, 64, 5) 352.9 us (493 TOPS)
+M=16384 fc2: plain rel L2 2.07e-04, residual rel L2 2.07e-04
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 278.311s
+
+OK

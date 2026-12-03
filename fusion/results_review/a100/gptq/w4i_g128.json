@@ -1,0 +1,690 @@
+{
+  "group": 128,
+  "int_scales": true,
+  "images": 32,
+  "batch": 16,
+  "every": 5,
+  "seed": 1000,
+  "percdamp": 0.01,
+  "method": "GPTQ static groups, no act-order",
+  "calibration_s": 2.571782428000006,
+  "total_s": 46.449160388000564,
+  "output": "/content/review/gptq/w4i_g128.pt",
+  "output_sha256": "61e73e6314c9b177d4b47acb297dacdb316cf0f53c444d30557bb93bc5f4362c",
+  "mean_gptq_rel_output_error": 0.002987081406019649,
+  "mean_rtn_rel_output_error": 0.009300980739811036,
+  "layers": {
+    "blocks.0.mlp.fc1": {
+      "gptq_rel_output_error": 6.765789294149727e-05,
+      "rtn_rel_output_error": 0.0009410280035808682,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.0.mlp.fc2": {
+      "gptq_rel_output_error": 0.0013552646851167083,
+      "rtn_rel_output_error": 0.01076898630708456,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.0.attn.qkv": {
+      "gptq_rel_output_error": 0.00041489291470497847,
+      "rtn_rel_output_error": 0.0061338418163359165,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.0.attn.proj": {
+      "gptq_rel_output_error": 8.808047277852893e-05,
+      "rtn_rel_output_error": 0.0013647594023495913,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.1.mlp.fc1": {
+      "gptq_rel_output_error": 0.00039513924275524914,
+      "rtn_rel_output_error": 0.002503607189282775,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.1.mlp.fc2": {
+      "gptq_rel_output_error": 2.4168508389266208e-05,
+      "rtn_rel_output_error": 0.0007498071063309908,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.1.attn.qkv": {
+      "gptq_rel_output_error": 0.0007109687430784106,
+      "rtn_rel_output_error": 0.007688955403864384,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.1.attn.proj": {
+      "gptq_rel_output_error": 0.00017267490329686552,
+      "rtn_rel_output_error": 0.00278274854645133,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.2.mlp.fc1": {
+      "gptq_rel_output_error": 0.0005192903918214142,
+      "rtn_rel_output_error": 0.003315053414553404,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.2.mlp.fc2": {
+      "gptq_rel_output_error": 6.0687480072374456e-06,
+      "rtn_rel_output_error": 0.0003861254663206637,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.2.attn.qkv": {
+      "gptq_rel_output_error": 0.011938047595322132,
+      "rtn_rel_output_error": 0.040921006351709366,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.2.attn.proj": {
+      "gptq_rel_output_error": 0.0005020289099775255,
+      "rtn_rel_output_error": 0.00357134104706347,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.3.mlp.fc1": {
+      "gptq_rel_output_error": 0.0012100912863388658,
+      "rtn_rel_output_error": 0.005835859104990959,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.3.mlp.fc2": {
+      "gptq_rel_output_error": 8.065831934800372e-05,
+      "rtn_rel_output_error": 0.001456970116123557,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.3.attn.qkv": {
+      "gptq_rel_output_error": 0.0009383147698827088,
+      "rtn_rel_output_error": 0.00634569488465786,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.3.attn.proj": {
+      "gptq_rel_output_error": 0.00019326506298966706,
+      "rtn_rel_output_error": 0.004090271424502134,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.4.mlp.fc1": {
+      "gptq_rel_output_error": 0.001239108620211482,
+      "rtn_rel_output_error": 0.005162826273590326,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.4.mlp.fc2": {
+      "gptq_rel_output_error": 0.0031002277974039316,
+      "rtn_rel_output_error": 0.010275272652506828,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.4.attn.qkv": {
+      "gptq_rel_output_error": 0.0007909908890724182,
+      "rtn_rel_output_error": 0.005841147154569626,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.4.attn.proj": {
+      "gptq_rel_output_error": 0.001822381280362606,
+      "rtn_rel_output_error": 0.01008691731840372,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.5.mlp.fc1": {
+      "gptq_rel_output_error": 0.0006058549042791128,
+      "rtn_rel_output_error": 0.0031984851229935884,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.5.mlp.fc2": {
+      "gptq_rel_output_error": 0.004589546006172895,
+      "rtn_rel_output_error": 0.014609776437282562,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.5.attn.qkv": {
+      "gptq_rel_output_error": 0.002423318102955818,
+      "rtn_rel_output_error": 0.012331752106547356,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.5.attn.proj": {
+      "gptq_rel_output_error": 0.001160111976787448,
+      "rtn_rel_output_error": 0.009991582483053207,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.6.mlp.fc1": {
+      "gptq_rel_output_error": 0.000980015262030065,
+      "rtn_rel_output_error": 0.003847558284178376,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.6.mlp.fc2": {
+      "gptq_rel_output_error": 0.0060562812723219395,
+      "rtn_rel_output_error": 0.01341084111481905,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.6.attn.qkv": {
+      "gptq_rel_output_error": 0.0014207520289346576,
+      "rtn_rel_output_error": 0.005868934560567141,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.6.attn.proj": {
+      "gptq_rel_output_error": 0.0036112754605710506,
+      "rtn_rel_output_error": 0.01040857657790184,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.7.mlp.fc1": {
+      "gptq_rel_output_error": 0.0016700751148164272,
+      "rtn_rel_output_error": 0.00439192820340395,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.7.mlp.fc2": {
+      "gptq_rel_output_error": 0.007272772956639528,
+      "rtn_rel_output_error": 0.015553727746009827,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.7.attn.qkv": {
+      "gptq_rel_output_error": 0.004457819275557995,
+      "rtn_rel_output_error": 0.009886820800602436,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.7.attn.proj": {
+      "gptq_rel_output_error": 0.0037903524935245514,
+      "rtn_rel_output_error": 0.01175957266241312,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.8.mlp.fc1": {
+      "gptq_rel_output_error": 0.0018417250830680132,
+      "rtn_rel_output_error": 0.004965465050190687,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.8.mlp.fc2": {
+      "gptq_rel_output_error": 0.007764432579278946,
+      "rtn_rel_output_error": 0.019002214074134827,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.8.attn.qkv": {
+      "gptq_rel_output_error": 0.004851104225963354,
+      "rtn_rel_output_error": 0.010524994693696499,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.8.attn.proj": {
+      "gptq_rel_output_error": 0.004950408358126879,
+      "rtn_rel_output_error": 0.014123043045401573,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.9.mlp.fc1": {
+      "gptq_rel_output_error": 0.0017499998211860657,
+      "rtn_rel_output_error": 0.005117794498801231,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.9.mlp.fc2": {
+      "gptq_rel_output_error": 0.006837580818682909,
+      "rtn_rel_output_error": 0.017720907926559448,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.9.attn.qkv": {
+      "gptq_rel_output_error": 0.004382135812193155,
+      "rtn_rel_output_error": 0.009293544106185436,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.9.attn.proj": {
+      "gptq_rel_output_error": 0.005126752890646458,
+      "rtn_rel_output_error": 0.012840257957577705,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.10.mlp.fc1": {
+      "gptq_rel_output_error": 0.0018461121944710612,
+      "rtn_rel_output_error": 0.0053019397892057896,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.10.mlp.fc2": {
+      "gptq_rel_output_error": 0.007576231379061937,
+      "rtn_rel_output_error": 0.022632775828242302,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.10.attn.qkv": {
+      "gptq_rel_output_error": 0.006064173299819231,
+      "rtn_rel_output_error": 0.011765427887439728,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.10.attn.proj": {
+      "gptq_rel_output_error": 0.003025582991540432,
+      "rtn_rel_output_error": 0.012693378143012524,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.11.mlp.fc1": {
+      "gptq_rel_output_error": 0.0018869967898353934,
+      "rtn_rel_output_error": 0.005370998755097389,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.11.mlp.fc2": {
+      "gptq_rel_output_error": 0.006949861068278551,
+      "rtn_rel_output_error": 0.02133174054324627,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.11.attn.qkv": {
+      "gptq_rel_output_error": 0.0055392649956047535,
+      "rtn_rel_output_error": 0.011205263435840607,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.11.attn.proj": {
+      "gptq_rel_output_error": 0.0032071485184133053,
+      "rtn_rel_output_error": 0.013088304549455643,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.12.mlp.fc1": {
+      "gptq_rel_output_error": 0.00213293987326324,
+      "rtn_rel_output_error": 0.0060476697981357574,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.12.mlp.fc2": {
+      "gptq_rel_output_error": 0.006585202179849148,
+      "rtn_rel_output_error": 0.020721502602100372,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.12.attn.qkv": {
+      "gptq_rel_output_error": 0.005491814110428095,
+      "rtn_rel_output_error": 0.011482872068881989,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.12.attn.proj": {
+      "gptq_rel_output_error": 0.0028322506695985794,
+      "rtn_rel_output_error": 0.011906955391168594,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.13.mlp.fc1": {
+      "gptq_rel_output_error": 0.0022139332722872496,
+      "rtn_rel_output_error": 0.005970496218651533,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.13.mlp.fc2": {
+      "gptq_rel_output_error": 0.005723796784877777,
+      "rtn_rel_output_error": 0.01681971549987793,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.13.attn.qkv": {
+      "gptq_rel_output_error": 0.006275027059018612,
+      "rtn_rel_output_error": 0.013525432907044888,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.13.attn.proj": {
+      "gptq_rel_output_error": 0.004751741886138916,
+      "rtn_rel_output_error": 0.015369124710559845,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.14.mlp.fc1": {
+      "gptq_rel_output_error": 0.0016295777168124914,
+      "rtn_rel_output_error": 0.004631361924111843,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.14.mlp.fc2": {
+      "gptq_rel_output_error": 0.0037517643067985773,
+      "rtn_rel_output_error": 0.013709280639886856,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.14.attn.qkv": {
+      "gptq_rel_output_error": 0.006105275824666023,
+      "rtn_rel_output_error": 0.01216062530875206,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.14.attn.proj": {
+      "gptq_rel_output_error": 0.003274478018283844,
+      "rtn_rel_output_error": 0.012523229233920574,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.15.mlp.fc1": {
+      "gptq_rel_output_error": 0.0022487265523523092,
+      "rtn_rel_output_error": 0.00628726975992322,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.15.mlp.fc2": {
+      "gptq_rel_output_error": 0.003354474203661084,
+      "rtn_rel_output_error": 0.013125198893249035,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.15.attn.qkv": {
+      "gptq_rel_output_error": 0.005931031424552202,
+      "rtn_rel_output_error": 0.011997677385807037,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.15.attn.proj": {
+      "gptq_rel_output_error": 0.001880538184195757,
+      "rtn_rel_output_error": 0.008479021489620209,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.16.mlp.fc1": {
+      "gptq_rel_output_error": 0.002289911499246955,
+      "rtn_rel_output_error": 0.0070464457385241985,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.16.mlp.fc2": {
+      "gptq_rel_output_error": 0.003542178776115179,
+      "rtn_rel_output_error": 0.012883330695331097,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.16.attn.qkv": {
+      "gptq_rel_output_error": 0.005683388561010361,
+      "rtn_rel_output_error": 0.01251133345067501,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.16.attn.proj": {
+      "gptq_rel_output_error": 0.004836452659219503,
+      "rtn_rel_output_error": 0.01390168908983469,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.17.mlp.fc1": {
+      "gptq_rel_output_error": 0.0021698942873626947,
+      "rtn_rel_output_error": 0.00665879063308239,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.17.mlp.fc2": {
+      "gptq_rel_output_error": 0.0019502369686961174,
+      "rtn_rel_output_error": 0.0068526254035532475,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.17.attn.qkv": {
+      "gptq_rel_output_error": 0.006047306582331657,
+      "rtn_rel_output_error": 0.012293918058276176,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.17.attn.proj": {
+      "gptq_rel_output_error": 0.004420915152877569,
+      "rtn_rel_output_error": 0.011884806677699089,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.18.mlp.fc1": {
+      "gptq_rel_output_error": 0.001972370548173785,
+      "rtn_rel_output_error": 0.007252686191350222,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.18.mlp.fc2": {
+      "gptq_rel_output_error": 0.002714043017476797,
+      "rtn_rel_output_error": 0.01283626165241003,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.18.attn.qkv": {
+      "gptq_rel_output_error": 0.006430690176784992,
+      "rtn_rel_output_error": 0.012509496882557869,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.18.attn.proj": {
+      "gptq_rel_output_error": 0.0008748865220695734,
+      "rtn_rel_output_error": 0.0034836421255022287,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.19.mlp.fc1": {
+      "gptq_rel_output_error": 0.0014509564498439431,
+      "rtn_rel_output_error": 0.007006667088717222,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.19.mlp.fc2": {
+      "gptq_rel_output_error": 0.0021284010726958513,
+      "rtn_rel_output_error": 0.010512102395296097,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.19.attn.qkv": {
+      "gptq_rel_output_error": 0.00564906420186162,
+      "rtn_rel_output_error": 0.013446521945297718,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.19.attn.proj": {
+      "gptq_rel_output_error": 0.005060798488557339,
+      "rtn_rel_output_error": 0.013803906738758087,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.20.mlp.fc1": {
+      "gptq_rel_output_error": 0.0014744679210707545,
+      "rtn_rel_output_error": 0.006382709369063377,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.20.mlp.fc2": {
+      "gptq_rel_output_error": 0.0013396681752055883,
+      "rtn_rel_output_error": 0.0057444823905825615,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.20.attn.qkv": {
+      "gptq_rel_output_error": 0.005879274103790522,
+      "rtn_rel_output_error": 0.012692935764789581,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.20.attn.proj": {
+      "gptq_rel_output_error": 0.002615434816107154,
+      "rtn_rel_output_error": 0.008047129958868027,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.21.mlp.fc1": {
+      "gptq_rel_output_error": 0.001126249902881682,
+      "rtn_rel_output_error": 0.006170663982629776,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.21.mlp.fc2": {
+      "gptq_rel_output_error": 0.0008073817007243633,
+      "rtn_rel_output_error": 0.0033503796439617872,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.21.attn.qkv": {
+      "gptq_rel_output_error": 0.005891317967325449,
+      "rtn_rel_output_error": 0.012493292801082134,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.21.attn.proj": {
+      "gptq_rel_output_error": 0.0013956722104921937,
+      "rtn_rel_output_error": 0.0056765940971672535,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.22.mlp.fc1": {
+      "gptq_rel_output_error": 0.0012744016712531447,
+      "rtn_rel_output_error": 0.007581443525850773,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.22.mlp.fc2": {
+      "gptq_rel_output_error": 0.002024037064984441,
+      "rtn_rel_output_error": 0.009343129582703114,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.22.attn.qkv": {
+      "gptq_rel_output_error": 0.005262325517833233,
+      "rtn_rel_output_error": 0.011713022366166115,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.22.attn.proj": {
+      "gptq_rel_output_error": 0.00035143597051501274,
+      "rtn_rel_output_error": 0.002428343752399087,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.23.mlp.fc1": {
+      "gptq_rel_output_error": 0.0008995928219519556,
+      "rtn_rel_output_error": 0.007565279956907034,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.23.mlp.fc2": {
+      "gptq_rel_output_error": 0.0022778839338570833,
+      "rtn_rel_output_error": 0.011097394861280918,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.23.attn.qkv": {
+      "gptq_rel_output_error": 0.00652381731197238,
+      "rtn_rel_output_error": 0.01572209969162941,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.23.attn.proj": {
+      "gptq_rel_output_error": 0.005097642075270414,
+      "rtn_rel_output_error": 0.011319889687001705,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.24.mlp.fc1": {
+      "gptq_rel_output_error": 0.0011362599907442927,
+      "rtn_rel_output_error": 0.008193571120500565,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.24.mlp.fc2": {
+      "gptq_rel_output_error": 0.002950836904346943,
+      "rtn_rel_output_error": 0.012222697958350182,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.24.attn.qkv": {
+      "gptq_rel_output_error": 0.0060605620965361595,
+      "rtn_rel_output_error": 0.01417220663279295,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.24.attn.proj": {
+      "gptq_rel_output_error": 0.0038752169348299503,
+      "rtn_rel_output_error": 0.010231905616819859,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.25.mlp.fc1": {
+      "gptq_rel_output_error": 0.0008885206771083176,
+      "rtn_rel_output_error": 0.006867270916700363,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.25.mlp.fc2": {
+      "gptq_rel_output_error": 0.0019799096044152975,
+      "rtn_rel_output_error": 0.008661172352731228,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.25.attn.qkv": {
+      "gptq_rel_output_error": 0.004997288808226585,
+      "rtn_rel_output_error": 0.011849329806864262,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.25.attn.proj": {
+      "gptq_rel_output_error": 0.0007195918587967753,
+      "rtn_rel_output_error": 0.004436626564711332,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.26.mlp.fc1": {
+      "gptq_rel_output_error": 0.0008096376550383866,
+      "rtn_rel_output_error": 0.005383939016610384,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.26.mlp.fc2": {
+      "gptq_rel_output_error": 1.4864401236991398e-05,
+      "rtn_rel_output_error": 0.0005418112268671393,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.26.attn.qkv": {
+      "gptq_rel_output_error": 0.004856956657022238,
+      "rtn_rel_output_error": 0.012875629588961601,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.26.attn.proj": {
+      "gptq_rel_output_error": 0.002112175105139613,
+      "rtn_rel_output_error": 0.006796939764171839,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.27.mlp.fc1": {
+      "gptq_rel_output_error": 0.00010568202560534701,
+      "rtn_rel_output_error": 0.0028240238316357136,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.27.mlp.fc2": {
+      "gptq_rel_output_error": 3.264527492774505e-07,
+      "rtn_rel_output_error": 0.0007602738332934678,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.27.attn.qkv": {
+      "gptq_rel_output_error": 0.0011357262264937162,
+      "rtn_rel_output_error": 0.005949753802269697,
+      "damp": 0.01,
+      "tokens": 163840
+    },
+    "blocks.27.attn.proj": {
+      "gptq_rel_output_error": 5.788516500615515e-05,
+      "rtn_rel_output_error": 0.0005124154267832637,
+      "damp": 0.01,
+      "tokens": 163840
+    }
+  }
+}

@@ -1,0 +1,48 @@
+[ref ] fp32 b4
+[run ] fp16  b4   sdpa_graph_pure16_compile_w4_g64
+       median 12.49 ms  p90 12.60 ms
+[run ] w4a8  b4   sdpa_graph_pure16_compile_w4_g64
+       median 17.27 ms  p90 17.28 ms
+[run ] w4a8  b4   sdpa_graph_pure16_compile_w4_g64_a8
+       median 17.11 ms  p90 17.12 ms
+[ref ] fp32 b8
+[run ] fp16  b8   sdpa_graph_pure16_compile_w4_g64
+       median 23.54 ms  p90 23.62 ms
+[run ] w4a8  b8   sdpa_graph_pure16_compile_w4_g64
+       median 31.97 ms  p90 31.98 ms
+[run ] w4a8  b8   sdpa_graph_pure16_compile_w4_g64_a8
+       median 31.81 ms  p90 31.82 ms
+[ref ] fp32 b16
+[run ] fp16  b16  sdpa_graph_pure16_compile_w4_g64
+       median 46.43 ms  p90 46.82 ms
+[run ] w4a8  b16  sdpa_graph_pure16_compile_w4_g64
+       median 59.55 ms  p90 59.56 ms
+[run ] w4a8  b16  sdpa_graph_pure16_compile_w4_g64_a8
+       median 59.35 ms  p90 59.36 ms
+[ref ] fp32 b32
+[run ] fp16  b32  sdpa_graph_pure16_compile_w4_g64
+       median 90.68 ms  p90 91.24 ms
+[run ] w4a8  b32  sdpa_graph_pure16_compile_w4_g64
+       median 116.47 ms  p90 116.48 ms
+[run ] w4a8  b32  sdpa_graph_pure16_compile_w4_g64_a8
+       median 116.30 ms  p90 116.31 ms
+
+mode   batch scaffold                          median_ms   p90_ms  x_same  x_bestfp16  relL2_fp16  relL2_fp32
+fp16   4     sdpa_graph_pure16_compile_w4_g64      12.49    12.60   1.00       1.00  -      0.0013
+w4a8   4     sdpa_graph_pure16_compile_w4_g64      17.27    17.28   0.72       0.72      0.0261      0.0261
+fp16   4     sdpa_graph_pure16_compile_w4_g64_a8     12.49    12.60   1.00       1.00  -      0.0013
+w4a8   4     sdpa_graph_pure16_compile_w4_g64_a8     17.11    17.12   0.73       0.73      0.0262      0.0262
+fp16   8     sdpa_graph_pure16_compile_w4_g64      23.54    23.62   1.00       1.00  -      0.0013
+w4a8   8     sdpa_graph_pure16_compile_w4_g64      31.97    31.98   0.74       0.74      0.0258      0.0258
+fp16   8     sdpa_graph_pure16_compile_w4_g64_a8     23.54    23.62   1.00       1.00  -      0.0013
+w4a8   8     sdpa_graph_pure16_compile_w4_g64_a8     31.81    31.82   0.74       0.74      0.0258      0.0258
+fp16   16    sdpa_graph_pure16_compile_w4_g64      46.43    46.82   1.00       1.00  -      0.0013
+w4a8   16    sdpa_graph_pure16_compile_w4_g64      59.55    59.56   0.78       0.78      0.0259      0.0259
+fp16   16    sdpa_graph_pure16_compile_w4_g64_a8     46.43    46.82   1.00       1.00  -      0.0013
+w4a8   16    sdpa_graph_pure16_compile_w4_g64_a8     59.35    59.36   0.78       0.78      0.0259      0.0259
+fp16   32    sdpa_graph_pure16_compile_w4_g64      90.68    91.24   1.00       1.00  -      0.0012
+w4a8   32    sdpa_graph_pure16_compile_w4_g64     116.47   116.48   0.78       0.78      0.0255      0.0255
+fp16   32    sdpa_graph_pure16_compile_w4_g64_a8     90.68    91.24   1.00       1.00  -      0.0012
+w4a8   32    sdpa_graph_pure16_compile_w4_g64_a8    116.30   116.31   0.78       0.78      0.0255      0.0255
+
+Saved /content/review/latency_extra/summary.csv

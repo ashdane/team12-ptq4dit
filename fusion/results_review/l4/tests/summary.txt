@@ -1,0 +1,4 @@
+test_w4a8 exit 0
+test_fused_ops exit 0
+test_fused_gemm exit 0
+test_cutlass_gemm exit 0

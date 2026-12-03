@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+
+# Colab watcher bookkeeping (stage archives are unpacked next to them)
+fusion/results_review/*/pkg/
+fusion/results_review/*/STOP
+fusion/results_review/*/watch.log

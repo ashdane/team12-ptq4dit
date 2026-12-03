@@ -57,7 +57,8 @@ def main(argv=None):
     p.add_argument('--output', required=True, help='Shared root; each mode (or --label) gets its own directory')
     p.add_argument('--label', help='Directory name under --output (default: the mode); lets several INT8 '
                                    'variants share one root, e.g. int8_v4c')
-    p.add_argument('--mode', choices=['fp32','fp16','int8','int4','fake8','fake4'], required=True)
+    p.add_argument('--mode', choices=['fp32','fp16','int8','int4','fake8','fake4','w4a8'], required=True)
+    p.add_argument('--w4-weights', help='GPTQ W4 weights (fc1bench.gptq) for mode w4a8; default RTN from the checkpoint')
     p.add_argument('--image-size', type=int, choices=[256,512], default=256)
     p.add_argument('--num-samples', type=int, default=10000)
     p.add_argument('--batch-size', type=int, default=4)
@@ -85,6 +86,8 @@ def main(argv=None):
     torch.backends.cudnn.allow_tf32 = args.tf32
     torch.backends.cudnn.benchmark = False
     torch.set_float32_matmul_precision('high' if args.tf32 else 'highest')
+    if args.mode == 'w4a8' and not args.scaffold:
+        p.error('mode w4a8 runs only with a w4 scaffold (e.g. sdpa_graph_pure16_compile_w4)')
     scaffold = None
     if args.scaffold:
         from .latency_bench import Scaffold
@@ -106,11 +109,14 @@ def main(argv=None):
                                else 'scaled_dot_product_attention (timm fused_attn=True)'),
                     sampler='official ancestral DDPM; matched per-batch latent, label and noise seeds',
                     method='pretrained floating point' if args.mode.startswith('fp') else
-                           ('custom symmetric absmax W8/W4 + per-token A8; fused producer+quant kernels (fused_ops)'
+                           (f"group-wise W4 ({'GPTQ' if args.w4_weights else 'RTN'}) + INT8 activations; fused W4A8 block (w4a8.py)"
+                            if args.mode == 'w4a8' else
+                            'custom symmetric absmax W8/W4 + per-token A8; fused producer+quant kernels (fused_ops)'
                             if scaffold is not None and scaffold.fused else
                             'custom symmetric absmax W8/W4 + per-token A8; no CSB/SSC/AdaRound'),
                     configuration='portable fixed tiles' if not args.bank else sha256(args.bank),
                     scaffold=args.scaffold, tf32=args.tf32,
+                    w4_weights_sha256=sha256(args.w4_weights) if args.w4_weights else None,
                     environment=environment(torch.device('cuda')))
     if manifest_path.exists():
         old = json.loads(manifest_path.read_text())
@@ -191,7 +197,7 @@ def generate_with_scaffold(args, scaffold, out, manifest, manifest_path):
     patch_timestep_embedding(models)
     state = load_checkpoint(args.checkpoint)
     bank = Bank(args.bank) if args.bank else None
-    ns = SimpleNamespace(image_size=args.image_size, scope=args.scope)
+    ns = SimpleNamespace(image_size=args.image_size, scope=args.scope, w4_weights=args.w4_weights)
     with torch.inference_mode():
         model, dtype, _, conversions = build(models, state, ns, args.mode, args.batch_size, scaffold, bank)
         manifest['conversions'] = conversions

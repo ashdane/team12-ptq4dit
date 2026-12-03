@@ -29,6 +29,10 @@ Scaffold names are '_'-joined tokens:
             (fc1 GELU + 128-column group quant, grouped fc2 + residual); implies fused
   v4w       as v4 with 256-column groups in the MLP
   v4c       CUTLASS for all four projections with per-token scales (v2 numerics) + GELU-quant kernel
+  w4        group-wise W4A8 block (w4a8.py): 4-bit weights with FP16 scales per 128 input channels, v3/v4
+            activation numerics (mode w4a8 only); w4i: integer group scales (progressive, QServe-style)
+  g64       with w4/w4i: 64 input channels per weight group
+  a8        batched adaLN weights stored as INT8 (per-output-channel scales, adaln.py); fused blocks only
 """
 import argparse
 from collections import defaultdict
@@ -50,8 +54,9 @@ from .report import summarize
 from .tuning import Bank, key as bank_key, tune
 
 FLOAT_MODES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
-QUANT_MODES = {"int8": 8, "int4": 4}
-TOKENS = {"baseline", "sdpa", "graph", "fp16io", "tuned", "pure16", "compile", "fuseq", "fused", "v3", "tattn", "v4", "v4w", "v4c"}
+QUANT_MODES = {"int8": 8, "int4": 4, "w4a8": 4}
+TOKENS = {"baseline", "sdpa", "graph", "fp16io", "tuned", "pure16", "compile", "fuseq", "fused", "v3", "tattn", "v4", "v4w", "v4c",
+          "w4", "w4i", "g64", "a8"}
 
 
 @dataclass(frozen=True)
@@ -68,6 +73,9 @@ class Scaffold:
     v3: bool = False
     tattn: bool = False
     v4: str = ""
+    w4: str = ""
+    w4_group: int = 128
+    a8: bool = False
 
     @staticmethod
     def parse(name):
@@ -80,22 +88,37 @@ class Scaffold:
         if len(v4s) > 1:
             raise ValueError("use at most one of v4, v4w, v4c")
         v4 = v4s[0] if v4s else ""
+        w4s = [tok for tok in tokens if tok in ("w4", "w4i")]
+        if len(w4s) > 1 or (w4s and (v4 or "v3" in tokens or tattn)):
+            raise ValueError("w4/w4i cannot be combined with each other or with v3/v4 blocks")
+        w4 = w4s[0] if w4s else ""
+        if "g64" in tokens and not w4:
+            raise ValueError("g64 needs w4 or w4i")
         v3 = "v3" in tokens or tattn
-        fused = "fused" in tokens or v3 or bool(v4)
+        fused = "fused" in tokens or v3 or bool(v4) or bool(w4)
+        if "a8" in tokens and not fused:
+            raise ValueError("a8 needs a fused block (fused, v3, v4*, w4*)")
         pure16 = "pure16" in tokens or fused
         if fused and "sdpa" not in tokens:
             raise ValueError("'fused' uses scaled_dot_product_attention; add the 'sdpa' token")
         return Scaffold(name, attention="sdpa" if "sdpa" in tokens else "explicit",
                         graphs="graph" in tokens, fp16io="fp16io" in tokens or pure16,
                         tuned="tuned" in tokens, pure16=pure16, compile="compile" in tokens,
-                        fuseq="fuseq" in tokens, fused=fused, v3=v3, tattn=tattn, v4=v4)
+                        fuseq="fuseq" in tokens, fused=fused, v3=v3, tattn=tattn, v4=v4,
+                        w4=w4, w4_group=64 if "g64" in tokens else 128, a8="a8" in tokens)
 
     def effective(self, mode):
         """Knobs that actually change this mode (float modes ignore INT-only knobs)."""
         if mode in FLOAT_MODES:
             return (self.attention, self.graphs, self.pure16, self.compile)
         return (self.attention, self.graphs, self.fp16io, self.tuned, self.pure16, self.compile, self.fuseq,
-                self.fused, self.v3, self.tattn, self.v4)
+                self.fused, self.v3, self.tattn, self.v4, self.w4, self.w4_group, self.a8)
+
+    def supports(self, mode):
+        """w4 blocks need mode w4a8 (and w4a8 needs a w4 block); float modes run every scaffold."""
+        if mode in FLOAT_MODES:
+            return True
+        return (mode == "w4a8") == bool(self.w4)
 
 
 def frequency_table(dim, max_period=10000):
@@ -160,7 +183,14 @@ def build(models, state, args, mode, batch, scaffold, bank):
     install_frequency_buffer(model)  # after .to(): table stays FP32 like upstream
     names = projection_names(model, args.scope)
     conversions = []
-    if mode in QUANT_MODES:
+    if not scaffold.supports(mode):
+        raise ValueError(f"mode {mode} does not run with scaffold {scaffold.name}")
+    model._fc1bench_adaln_int8 = scaffold.a8 and mode in QUANT_MODES
+    if mode == "w4a8":
+        from .w4a8 import convert_w4
+        conversions = convert_w4(model, names, state, scaffold.w4_group, scaffold.w4 == "w4i",
+                                 getattr(args, "w4_weights", None))
+    elif mode in QUANT_MODES:
         rows = batch * 2 * (args.image_size // 16) ** 2
         conversions = convert(model, names, state, bank if scaffold.tuned else DefaultBank(), rows,
                               QUANT_MODES[mode], model_dtype,
@@ -182,7 +212,8 @@ def build(models, state, args, mode, batch, scaffold, bank):
 
 def make_forward(model, dtype, cfg, scaffold=None, compile_mode="default"):
     pure = bool(scaffold and scaffold.pure16) and dtype != torch.float32
-    fused = bool(scaffold and scaffold.fused) and any(isinstance(m, TunedLinear) for m in model.modules())
+    from .w4a8 import W4Linear
+    fused = bool(scaffold and scaffold.fused) and any(isinstance(m, (TunedLinear, W4Linear)) for m in model.modules())
     if fused:
         from .fused_ops import prepare_fused
         prepare_fused(model)          # batched adaLN weights registered before tracing/compilation
@@ -190,7 +221,7 @@ def make_forward(model, dtype, cfg, scaffold=None, compile_mode="default"):
     def forward(x, t, y):
         if fused:
             from .fused_ops import fused_forward_with_cfg
-            version = 4 if scaffold.v4 else 3 if scaffold.v3 else 2
+            version = "w4" if scaffold.w4 else 4 if scaffold.v4 else 3 if scaffold.v3 else 2
             return fused_forward_with_cfg(model, x.to(dtype), t, y, cfg, version=version,
                                           triton_attn=scaffold.tattn, v4=scaffold.v4 or "v4")
         if pure:
@@ -420,12 +451,14 @@ def run_config(models, state, args, mode, batch, scaffold, bank, root, reference
         if ("fp32", batch) in reference_outputs:
             result["output_vs_fp32"] = metrics(reference_outputs[("fp32", batch)], eager_out.cpu())
         call = lambda: forward(x, t, y)
+        step = forward                      # (x, t, y) -> output, for the sampling loop
         if scaffold.graphs:
             replay, graph = make_graphed(forward, x, t, y)
             graphed_out = replay().float()
             torch.cuda.synchronize()
             result["graph_vs_eager_max_abs"] = (graphed_out - eager_out).abs().max().item()
             call = replay
+            step = replay
         torch.cuda.reset_peak_memory_stats()
         result["timing"] = time_calls(call, args.warmup, args.repeats)
         result["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
@@ -440,8 +473,8 @@ def run_config(models, state, args, mode, batch, scaffold, bank, root, reference
         if args.profile:
             tag = f"{mode}_b{batch}_{scaffold.name}"
             result["kernels_eager"] = kernel_profile(lambda: forward(x, t, y), root / "traces" / f"{tag}.json")
-        if args.sampling:
-            result["sampling"] = time_sampling(call, x, y, args)
+        if args.sampling and (not args.sampling_batches or batch in args.sampling_batches):
+            result["sampling"] = time_sampling(step, x, y, args)
     except Exception as exc:  # keep the sweep going, but record the failure explicitly
         result.update(status="failed", error=f"{type(exc).__name__}: {exc}")
         print(f"  FAILED {mode} b{batch} {scaffold.name}: {result['error']}", flush=True)
@@ -467,7 +500,7 @@ def fp32_reference(models, state, args, batch):
 
 
 def time_sampling(replay, x, y, args):
-    """Full DDPM sampling loop (no VAE) driving the graphed forward. First run is warmup."""
+    """Full DDPM sampling loop (no VAE) driving the timed forward (graphed or not). First run is warmup."""
     import importlib
     diffusion = importlib.import_module("diffusion").create_diffusion(str(args.steps))
     # Clone: the graph's static output buffer is overwritten by the next replay.
@@ -508,8 +541,11 @@ def main(argv=None):
     p.add_argument("--repeats", type=int, default=50)
     p.add_argument("--tune-rounds", type=int, default=5)
     p.add_argument("--profile", action="store_true", help="Also save an eager kernel trace per configuration")
-    p.add_argument("--sampling", action="store_true", help="Also time the full sampling loop (graph scaffolds)")
+    p.add_argument("--sampling", action="store_true", help="Also time the full 50-step sampling loop")
     p.add_argument("--sampling-repeats", type=int, default=2)
+    p.add_argument("--sampling-batches", nargs="*", type=int, default=[],
+                   help="Batches at which --sampling runs (default: all)")
+    p.add_argument("--w4-weights", help="GPTQ W4 weights from fc1bench.gptq for mode w4a8 (default: RTN)")
     args = p.parse_args(argv)
     if not torch.cuda.is_available():
         p.error("A CUDA GPU is required")
@@ -517,8 +553,6 @@ def main(argv=None):
         p.error("Include fp16: it is the baseline for every speedup")
     args.modes = ["fp16"] + [m for m in args.modes if m != "fp16"]  # baseline/reference first
     scaffolds = [Scaffold.parse(s) for s in args.scaffolds]
-    if args.sampling and not all(s.graphs for s in scaffolds):
-        p.error("--sampling currently supports graph scaffolds only")
     root = Path(args.output).resolve()
     root.mkdir(parents=True, exist_ok=True)
     (root / "traces").mkdir(exist_ok=True)
@@ -552,6 +586,8 @@ def main(argv=None):
                 reference_outputs[("fp32", batch)] = fp32_reference(models, state, args, batch)
             for scaffold in scaffolds:
                 for mode in args.modes:
+                    if not scaffold.supports(mode):
+                        continue
                     eff = (mode, batch, scaffold.effective(mode))
                     if eff in done:
                         # Identical work for this mode (e.g. FP16 ignores fp16io/tuned): reuse, label it.

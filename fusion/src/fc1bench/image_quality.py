@@ -53,15 +53,16 @@ def main(argv=None):
     p.add_argument('--reference', required=True, help='Official ADM ImageNet reference NPZ')
     p.add_argument('--adm-repo', required=True)
     p.add_argument('--modes', nargs='+', default=['fp32','fp16','int8','int4'],
-                   help='Generation directories (modes or generate.py --label names); fp32 is the baseline')
+                   help='Generation directories (modes or generate.py --label names)')
+    p.add_argument('--baseline', default='fp32', help='Mode whose metrics the deltas are measured against')
     p.add_argument('--feature-batch', type=int, default=32)
     p.add_argument('--manifold-batch', type=int, default=1024)
     p.add_argument('--allow-small-sample', action='store_true', help='Label below-paper sample counts as exploratory')
     args = p.parse_args(argv)
     if min(args.feature_batch,args.manifold_batch)<1:
         p.error('Batch sizes must be positive')
-    if 'fp32' not in args.modes or len(set(args.modes)) != len(args.modes):
-        p.error('Include fp32 baseline and list each mode once')
+    if args.baseline not in args.modes or len(set(args.modes)) != len(args.modes):
+        p.error('Include the baseline mode and list each mode once')
     root = Path(args.output).resolve()
     missing = [m for m in args.modes if not (root/m/'manifest.json').exists()]
     if missing:
@@ -142,7 +143,8 @@ def main(argv=None):
                 write_json(dest/'comparison.json',report)
                 print(json.dumps(row),flush=True)
                 del acts
-        report['results'] = deltas(report['results'])
+        report['results'] = deltas(report['results'], args.baseline)
+        report['baseline'] = args.baseline
         report['status']='complete'
         write_json(dest/'comparison.json',report)
         with (dest/'comparison.csv').open('w',newline='') as f:
@@ -152,11 +154,11 @@ def main(argv=None):
                f"{base['image_size']}px; {base['steps']} steps; CFG {base['cfg']}; {base['num_samples']} images/mode.",
                'Exploratory small-sample metrics; not paper-comparable.' if exploratory else
                'Paper sample count met or exceeded; method/precision/protocol differences still apply.',
-               '', '| Measured mode | FID ↓ | sFID ↓ | IS ↑ | Precision ↑ |',
-               '|---|---:|---:|---:|---:|']
+               '', '| Measured mode | FID ↓ | sFID ↓ | IS ↑ | Precision ↑ | Recall ↑ |',
+               '|---|---:|---:|---:|---:|---:|']
         mark = lambda r, k: f"{r[k]:.4f}" + ('†' if r[f'{k}_method'] != 'adm' else '')
         for r in report['results']:
-            lines.append(f"| {r['mode']} | {mark(r,'FID')} | {mark(r,'sFID')} | {r['IS']:.4f} | {r['Precision']:.4f} |")
+            lines.append(f"| {r['mode']} | {mark(r,'FID')} | {mark(r,'sFID')} | {r['IS']:.4f} | {r['Precision']:.4f} | {r['Recall']:.4f} |")
         if any(r[f'{k}_method'] != 'adm' for r in report['results'] for k in ('FID','sFID')):
             lines += ['', '† Official ADM sqrtm failed (fewer samples than the 2048-d Inception features make the '
                       'covariance rank-deficient); value computed with the mathematically equivalent stable '
@@ -168,7 +170,7 @@ def main(argv=None):
         lines += ['', 'Source: https://arxiv.org/html/2405.16005v2', '',
                   'Quantized modes replace attention/MLP projections according to scope; other operations remain floating point.',
                   'Precision is generative precision. Recall is an additional ADM output, not one of the four paper headline metrics.',
-                  'Deltas in CSV/JSON are measured minus FP32. Lower FID/sFID and higher IS/Precision are better.',
+                  f'Deltas in CSV/JSON are measured minus {args.baseline}. Lower FID/sFID and higher IS/Precision are better.',
                   'Throughput is warmed sampling only; VAE decoding and disk I/O are excluded. Do not infer a statistically stable speedup from one run.']
         (dest/'comparison.md').write_text('\n'.join(lines)+'\n')
     except Exception as exc:
